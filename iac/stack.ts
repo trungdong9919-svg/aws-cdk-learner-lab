@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   Aws, BootstraplessSynthesizer, CfnOutput, CfnParameter, CfnRule, Duration, Fn, RemovalPolicy,
   Stack, Tags, aws_apigatewayv2 as apigw, aws_cloudwatch as cloudwatch,
@@ -94,7 +95,7 @@ export class ApplicationStack extends LabStack {
     const handler = new lambda.CfnFunction(this, 'Handler', {
       functionName, runtime: 'python3.12', handler: 'index.handler',
       role: Fn.sub('arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole'),
-      code: { zipFile: readFileSync('handler.py', 'utf8') },
+      code: { zipFile: readFileSync(join(__dirname, '..', 'app', 'handler.py'), 'utf8') },
       memorySize: 128, timeout: 10,
       environment: { variables: { TABLE_NAME: table.ref } },
       vpcConfig: { subnetIds: subnetIds.valueAsList, securityGroupIds: [securityGroup.attrGroupId] },

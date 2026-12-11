@@ -14,7 +14,7 @@ from botocore.awsrequest import AWSRequest
 from botocore.exceptions import ClientError, WaiterError
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "CdkLearnerLab"
 STACKS = {
     "foundation": ("cdk-lab-813-foundation", "CdkLabFoundation.template.json"),

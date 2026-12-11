@@ -6,7 +6,7 @@
   "scripts": {
     "synth": "cdk synth --quiet",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test stack.test.ts"
+    "test": "node --import tsx --test iac/stack.test.ts"
   },
   "dependencies": {
     "aws-cdk-lib": "2.278.0",

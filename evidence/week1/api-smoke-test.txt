@@ -1,0 +1,11 @@
+Kết quả kiểm thử rút gọn từ nhật ký AWS Learner Lab
+Ngày 11/12/2026, 09:07:39 UTC+7 | Khu vực us-east-1
+
+GET /health              200
+GET /notes/{id}          404  Ghi chú chưa tồn tại
+PUT /notes/{id}          400  Thiếu tiêu đề
+PUT /notes/{id}          200  Ghi ghi chú hợp lệ
+GET /notes/{id}          200  Đọc lại đúng dữ liệu
+GET /health không ký    403
+
+Kết quả kiểm thử: đạt.
