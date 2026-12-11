@@ -1,0 +1,382 @@
+{
+ "Description": "Week 1: VPC, isolated subnets and private artifacts bucket",
+ "Parameters": {
+  "Owner": {
+   "Type": "String",
+   "AllowedPattern": "[A-Za-z0-9_.-]+",
+   "Description": "Project owner label for resource tags",
+   "MaxLength": 64,
+   "MinLength": 1
+  }
+ },
+ "Rules": {
+  "AllowedLearnerLabRegion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Or": [
+       {
+        "Fn::Equals": [
+         {
+          "Ref": "AWS::Region"
+         },
+         "us-east-1"
+        ]
+       },
+       {
+        "Fn::Equals": [
+         {
+          "Ref": "AWS::Region"
+         },
+         "us-west-2"
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "Use only us-east-1 or us-west-2."
+    }
+   ]
+  }
+ },
+ "Resources": {
+  "LabVpc17F821B7": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.10.0.0/16",
+    "EnableDnsHostnames": true,
+    "EnableDnsSupport": true,
+    "InstanceTenancy": "default",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "CdkLabFoundation/LabVpc"
+     },
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/LabVpc/Resource"
+   }
+  },
+  "LabVpcIsolatedSubnet1Subnet3215AE8D": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.10.0.0/24",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "Name",
+      "Value": "CdkLabFoundation/LabVpc/IsolatedSubnet1"
+     },
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ],
+    "VpcId": {
+     "Ref": "LabVpc17F821B7"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/LabVpc/IsolatedSubnet1/Subnet"
+   }
+  },
+  "LabVpcIsolatedSubnet1RouteTableDB994D83": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "CdkLabFoundation/LabVpc/IsolatedSubnet1"
+     },
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ],
+    "VpcId": {
+     "Ref": "LabVpc17F821B7"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/LabVpc/IsolatedSubnet1/RouteTable"
+   }
+  },
+  "LabVpcIsolatedSubnet1RouteTableAssociationD6F59C2B": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "LabVpcIsolatedSubnet1RouteTableDB994D83"
+    },
+    "SubnetId": {
+     "Ref": "LabVpcIsolatedSubnet1Subnet3215AE8D"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/LabVpc/IsolatedSubnet1/RouteTableAssociation"
+   }
+  },
+  "LabVpcIsolatedSubnet2SubnetF05A8759": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.10.1.0/24",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Isolated"
+     },
+     {
+      "Key": "Name",
+      "Value": "CdkLabFoundation/LabVpc/IsolatedSubnet2"
+     },
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ],
+    "VpcId": {
+     "Ref": "LabVpc17F821B7"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/LabVpc/IsolatedSubnet2/Subnet"
+   }
+  },
+  "LabVpcIsolatedSubnet2RouteTable43352418": {
+   "Type": "AWS::EC2::RouteTable",
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "CdkLabFoundation/LabVpc/IsolatedSubnet2"
+     },
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ],
+    "VpcId": {
+     "Ref": "LabVpc17F821B7"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/LabVpc/IsolatedSubnet2/RouteTable"
+   }
+  },
+  "LabVpcIsolatedSubnet2RouteTableAssociation83FF6F31": {
+   "Type": "AWS::EC2::SubnetRouteTableAssociation",
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "LabVpcIsolatedSubnet2RouteTable43352418"
+    },
+    "SubnetId": {
+     "Ref": "LabVpcIsolatedSubnet2SubnetF05A8759"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/LabVpc/IsolatedSubnet2/RouteTableAssociation"
+   }
+  },
+  "Artifacts82DD59A1": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketEncryption": {
+     "ServerSideEncryptionConfiguration": [
+      {
+       "ServerSideEncryptionByDefault": {
+        "SSEAlgorithm": "AES256"
+       }
+      }
+     ]
+    },
+    "LifecycleConfiguration": {
+     "Rules": [
+      {
+       "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 1
+       },
+       "Status": "Enabled"
+      }
+     ]
+    },
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "Tags": [
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/Artifacts/Resource"
+   }
+  },
+  "ArtifactsPolicy6E9058CC": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "Artifacts82DD59A1"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "s3:*",
+       "Condition": {
+        "Bool": {
+         "aws:SecureTransport": "false"
+        }
+       },
+       "Effect": "Deny",
+       "Principal": {
+        "AWS": "*"
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "Artifacts82DD59A1",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "Artifacts82DD59A1",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabFoundation/Artifacts/Policy/Resource"
+   }
+  }
+ },
+ "Outputs": {
+  "VpcId": {
+   "Value": {
+    "Ref": "LabVpc17F821B7"
+   }
+  },
+  "SubnetIds": {
+   "Value": {
+    "Fn::Join": [
+     ",",
+     [
+      {
+       "Ref": "LabVpcIsolatedSubnet1Subnet3215AE8D"
+      },
+      {
+       "Ref": "LabVpcIsolatedSubnet2SubnetF05A8759"
+      }
+     ]
+    ]
+   }
+  },
+  "RouteTableIds": {
+   "Value": {
+    "Fn::Join": [
+     ",",
+     [
+      {
+       "Ref": "LabVpcIsolatedSubnet1RouteTableDB994D83"
+      },
+      {
+       "Ref": "LabVpcIsolatedSubnet2RouteTable43352418"
+      }
+     ]
+    ]
+   }
+  },
+  "ArtifactsBucket": {
+   "Value": {
+    "Ref": "Artifacts82DD59A1"
+   }
+  }
+ }
+}

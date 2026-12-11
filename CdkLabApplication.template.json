@@ -1,0 +1,519 @@
+{
+ "Description": "Serverless Notes API: HTTP API, Lambda, DynamoDB and CloudWatch",
+ "Parameters": {
+  "Owner": {
+   "Type": "String",
+   "AllowedPattern": "[A-Za-z0-9_.-]+",
+   "Description": "Project owner label for resource tags",
+   "MaxLength": 64,
+   "MinLength": 1
+  },
+  "VpcId": {
+   "Type": "AWS::EC2::VPC::Id"
+  },
+  "SubnetIds": {
+   "Type": "List<AWS::EC2::Subnet::Id>"
+  },
+  "RouteTableIds": {
+   "Type": "CommaDelimitedList"
+  }
+ },
+ "Rules": {
+  "AllowedLearnerLabRegion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Or": [
+       {
+        "Fn::Equals": [
+         {
+          "Ref": "AWS::Region"
+         },
+         "us-east-1"
+        ]
+       },
+       {
+        "Fn::Equals": [
+         {
+          "Ref": "AWS::Region"
+         },
+         "us-west-2"
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "Use only us-east-1 or us-west-2."
+    }
+   ]
+  }
+ },
+ "Resources": {
+  "Notes": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "id",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "id",
+      "KeyType": "HASH"
+     }
+    ],
+    "Tags": [
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/Notes"
+   }
+  },
+  "DynamoEndpoint": {
+   "Type": "AWS::EC2::VPCEndpoint",
+   "Properties": {
+    "PolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": "*",
+       "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem"
+       ],
+       "Resource": {
+        "Fn::GetAtt": [
+         "Notes",
+         "Arn"
+        ]
+       }
+      }
+     ]
+    },
+    "RouteTableIds": {
+     "Ref": "RouteTableIds"
+    },
+    "ServiceName": {
+     "Fn::Sub": "com.amazonaws.${AWS::Region}.dynamodb"
+    },
+    "Tags": [
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ],
+    "VpcEndpointType": "Gateway",
+    "VpcId": {
+     "Ref": "VpcId"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/DynamoEndpoint"
+   }
+  },
+  "LambdaSecurityGroup": {
+   "Type": "AWS::EC2::SecurityGroup",
+   "Properties": {
+    "GroupDescription": "HTTPS egress from Lambda isolated subnets; no inbound rules",
+    "SecurityGroupEgress": [
+     {
+      "CidrIp": "0.0.0.0/0",
+      "FromPort": 443,
+      "IpProtocol": "tcp",
+      "ToPort": 443
+     }
+    ],
+    "Tags": [
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ],
+    "VpcId": {
+     "Ref": "VpcId"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/LambdaSecurityGroup"
+   }
+  },
+  "FunctionLogsAE28C13D": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Fn::Sub": "${AWS::StackName}-api"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 7,
+    "Tags": [
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/FunctionLogs/Resource"
+   }
+  },
+  "Handler": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "ZipFile": "import base64\nimport binascii\nimport json\nimport os\nimport re\n\n\nNOTE_ID = re.compile(r\"[A-Za-z0-9_-]{1,64}\")\n\n\ndef response(status, body):\n    return {\n        \"statusCode\": status,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps(body, ensure_ascii=False),\n    }\n\n\ndef notes_table():\n    import boto3\n\n    return boto3.resource(\"dynamodb\").Table(os.environ[\"TABLE_NAME\"])\n\n\ndef parse_note(event):\n    raw = event.get(\"body\")\n    if not isinstance(raw, str) or len(raw) > 8192:\n        return None\n    try:\n        if event.get(\"isBase64Encoded\"):\n            raw = base64.b64decode(raw, validate=True).decode(\"utf-8\")\n        value = json.loads(raw)\n    except (ValueError, binascii.Error):\n        return None\n    if not isinstance(value, dict):\n        return None\n    title, text = value.get(\"title\"), value.get(\"text\", \"\")\n    if not isinstance(title, str) or not isinstance(text, str):\n        return None\n    if not 1 <= len(title.strip()) <= 120 or len(text) > 2000:\n        return None\n    return {\"title\": title.strip(), \"text\": text}\n\n\ndef handler(event, _context):\n    route = event.get(\"routeKey\")\n    if route == \"GET /health\":\n        return response(200, {\"status\": \"ok\"})\n    if route not in (\"PUT /notes/{id}\", \"GET /notes/{id}\"):\n        return response(404, {\"error\": \"Route not found\"})\n\n    note_id = (event.get(\"pathParameters\") or {}).get(\"id\")\n    if not isinstance(note_id, str) or not NOTE_ID.fullmatch(note_id):\n        return response(400, {\"error\": \"Invalid note ID\"})\n\n    if route == \"PUT /notes/{id}\":\n        fields = parse_note(event)\n        if fields is None:\n            return response(400, {\"error\": \"Supply a non-empty title and optional text\"})\n        note = {\"id\": note_id, **fields}\n        notes_table().put_item(Item=note)\n        return response(200, note)\n\n    note = notes_table().get_item(Key={\"id\": note_id}, ConsistentRead=True).get(\"Item\")\n    if note is None:\n        return response(404, {\"error\": \"Note not found\"})\n    return response(200, note)\n"
+    },
+    "Environment": {
+     "Variables": {
+      "TABLE_NAME": {
+       "Ref": "Notes"
+      }
+     }
+    },
+    "FunctionName": {
+     "Fn::Sub": "${AWS::StackName}-api"
+    },
+    "Handler": "index.handler",
+    "MemorySize": 128,
+    "Role": {
+     "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole"
+    },
+    "Runtime": "python3.12",
+    "Tags": [
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ],
+    "Timeout": 10,
+    "VpcConfig": {
+     "SecurityGroupIds": [
+      {
+       "Fn::GetAtt": [
+        "LambdaSecurityGroup",
+        "GroupId"
+       ]
+      }
+     ],
+     "SubnetIds": {
+      "Ref": "SubnetIds"
+     }
+    }
+   },
+   "DependsOn": [
+    "DynamoEndpoint",
+    "FunctionLogsAE28C13D"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/Handler"
+   }
+  },
+  "Api": {
+   "Type": "AWS::ApiGatewayV2::Api",
+   "Properties": {
+    "Name": {
+     "Ref": "AWS::StackName"
+    },
+    "ProtocolType": "HTTP",
+    "Tags": {
+     "Owner": {
+      "Ref": "Owner"
+     },
+     "Project": "CdkLearnerLab"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/Api"
+   }
+  },
+  "Integration": {
+   "Type": "AWS::ApiGatewayV2::Integration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "Api"
+    },
+    "IntegrationMethod": "POST",
+    "IntegrationType": "AWS_PROXY",
+    "IntegrationUri": {
+     "Fn::GetAtt": [
+      "Handler",
+      "Arn"
+     ]
+    },
+    "PayloadFormatVersion": "2.0"
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/Integration"
+   }
+  },
+  "HealthInvoke": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Ref": "Handler"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Sub": [
+      "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/*/GET/health",
+      {
+       "ApiId": {
+        "Ref": "Api"
+       }
+      }
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/HealthInvoke"
+   }
+  },
+  "Health": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "Api"
+    },
+    "AuthorizationType": "AWS_IAM",
+    "RouteKey": "GET /health",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "Integration"
+       }
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "HealthInvoke"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/Health"
+   }
+  },
+  "ReadInvoke": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Ref": "Handler"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Sub": [
+      "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/*/GET/notes/*",
+      {
+       "ApiId": {
+        "Ref": "Api"
+       }
+      }
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/ReadInvoke"
+   }
+  },
+  "Read": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "Api"
+    },
+    "AuthorizationType": "AWS_IAM",
+    "RouteKey": "GET /notes/{id}",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "Integration"
+       }
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "ReadInvoke"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/Read"
+   }
+  },
+  "WriteInvoke": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Ref": "Handler"
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Sub": [
+      "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiId}/*/PUT/notes/*",
+      {
+       "ApiId": {
+        "Ref": "Api"
+       }
+      }
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/WriteInvoke"
+   }
+  },
+  "Write": {
+   "Type": "AWS::ApiGatewayV2::Route",
+   "Properties": {
+    "ApiId": {
+     "Ref": "Api"
+    },
+    "AuthorizationType": "AWS_IAM",
+    "RouteKey": "PUT /notes/{id}",
+    "Target": {
+     "Fn::Join": [
+      "",
+      [
+       "integrations/",
+       {
+        "Ref": "Integration"
+       }
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "WriteInvoke"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/Write"
+   }
+  },
+  "DefaultStage": {
+   "Type": "AWS::ApiGatewayV2::Stage",
+   "Properties": {
+    "ApiId": {
+     "Ref": "Api"
+    },
+    "AutoDeploy": true,
+    "DefaultRouteSettings": {
+     "ThrottlingBurstLimit": 10,
+     "ThrottlingRateLimit": 5
+    },
+    "StageName": "$default",
+    "Tags": {
+     "Owner": {
+      "Ref": "Owner"
+     },
+     "Project": "CdkLearnerLab"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/DefaultStage"
+   }
+  },
+  "LambdaErrorsCFDC5EFC": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "FunctionName",
+      "Value": {
+       "Fn::Sub": "${AWS::StackName}-api"
+      }
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "Errors",
+    "Namespace": "AWS/Lambda",
+    "Period": 300,
+    "Statistic": "Sum",
+    "Tags": [
+     {
+      "Key": "Owner",
+      "Value": {
+       "Ref": "Owner"
+      }
+     },
+     {
+      "Key": "Project",
+      "Value": "CdkLearnerLab"
+     }
+    ],
+    "Threshold": 1,
+    "TreatMissingData": "notBreaching"
+   },
+   "Metadata": {
+    "aws:cdk:path": "CdkLabApplication/LambdaErrors/Resource"
+   }
+  }
+ },
+ "Outputs": {
+  "ApiUrl": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Api",
+     "ApiEndpoint"
+    ]
+   }
+  },
+  "TableName": {
+   "Value": {
+    "Ref": "Notes"
+   }
+  }
+ }
+}

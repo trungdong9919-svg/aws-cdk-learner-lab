@@ -1,0 +1,21 @@
+{
+  "name": "aws-cdk-learner-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AWS CDK project synthesized for direct CloudFormation deployment in Learner Lab",
+  "scripts": {
+    "synth": "cdk synth --quiet",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test stack.test.ts"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.278.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "aws-cdk": "2.1150.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
