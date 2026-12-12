@@ -1,27 +1,56 @@
-# Báo cáo tiến độ tuần 1
+# BÁO CÁO TIẾN ĐỘ TUẦN 1
 
-| Thông tin | Nội dung |
-| --- | --- |
-| Đề tài | 813 - AWS CDK in a Restricted-Permission Environment: synth and Deploy via CloudFormation |
-| Môn học | Điện toán đám mây |
-| Giảng viên hướng dẫn | Huỳnh Xuân Phụng |
-| Kỳ báo cáo | 03/12–12/12/2026 |
-| Phân công | Trưởng nhóm phụ trách kiến trúc, hạ tầng CDK, triển khai và kiểm thử |
+- **Đề tài** — AWS CDK in a Restricted-Permission Environment: synth and Deploy via CloudFormation
+- **Môn học** — Cloud Computing, Đợt 2, HK1 2026–2027
+- **Mã đề tài** — 813
+- **Giảng viên hướng dẫn** — Huỳnh Xuân Phụng
+- **Kỳ báo cáo** — 03/12–12/12/2026
 
-## 1. GitHub và mã nguồn
+| Thành viên | Vai trò | Phần phụ trách |
+| --- | --- | --- |
+| `trungdong9919-svg` | Trưởng nhóm | Thiết kế kiến trúc, viết mã CDK, triển khai CloudFormation và kiểm thử API trên Learner Lab. |
 
-- Repo công khai. [Mở repository](https://github.com/trungdong9919-svg/aws-cdk-learner-lab)
-- Commit `dc77dc1` ngày 11/12/2026 lúc 09:03:40 (UTC+7) chứa mã đã dùng trong lượt triển khai tuần 1. [Xem commit](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commit/dc77dc1b59dec3f598047dc8a900987fb7d419f0)
+## 1. GITHUB CỦA ĐỀ TÀI
+
+- Mã nguồn công khai trên nhánh `main`. [Mở repository](https://github.com/trungdong9919-svg/aws-cdk-learner-lab)
+- Commit `dc77dc1` được tạo lúc 09:03:40 ngày 11/12/2026 (UTC+7) và chứa mã triển khai tuần 1. [Xem commit](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commit/dc77dc1b59dec3f598047dc8a900987fb7d419f0) · [Lịch sử commit](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commits/main/)
+
+```text
+aws-cdk-learner-lab/
+├── README.md
+├── app/
+│   ├── handler.py
+│   └── test_handler.py
+├── diagrams/
+│   └── architecture.md
+├── docs/
+│   ├── deployment.md
+│   └── week1-report.md
+├── evidence/
+│   └── week1/
+│       ├── README.md
+│       ├── api-smoke-test.txt
+│       └── cloudformation-stacks.png
+├── iac/
+│   ├── app.ts
+│   ├── stack.ts
+│   ├── stack.test.ts
+│   └── templates/
+│       ├── CdkLabFoundation.template.json
+│       └── CdkLabApplication.template.json
+└── scripts/
+    └── lab.py
+```
 
 | Thư mục | Nội dung chính |
 | --- | --- |
 | [`iac/`](../iac/) | Mã CDK TypeScript, kiểm thử CDK và hai mẫu CloudFormation trong `iac/templates/`. |
 | [`app/`](../app/) | Hàm Lambda xử lý ghi chú và kiểm thử Python. |
-| [`scripts/`](../scripts/) | Script tổng hợp quy trình triển khai hai stack, xem trạng thái, kiểm thử API và dọn tài nguyên. |
+| [`scripts/`](../scripts/) | Script triển khai hai stack, xem trạng thái, kiểm thử API và dọn tài nguyên. |
 | [`diagrams/`](../diagrams/) và [`docs/`](../docs/) | Sơ đồ hệ thống, hướng dẫn triển khai và báo cáo tiến độ. |
 | [`evidence/week1/`](../evidence/week1/) | Ảnh CloudFormation và nhật ký kiểm thử API. |
 
-## 2. Kiến trúc và phần việc đã làm
+## 2. KIẾN TRÚC VÀ MINH CHỨNG TUẦN 1
 
 **Stack nền.** Cấu hình một VPC, hai subnet cô lập ở hai vùng sẵn sàng, bảng định tuyến và bucket S3 riêng tư. Bucket chặn truy cập công khai, yêu cầu kết nối mã hóa và dùng SSE-S3. Gắn thẻ `Project` và `Owner` cho các tài nguyên hỗ trợ. [Mẫu stack nền](../iac/templates/CdkLabFoundation.template.json)
 
@@ -29,7 +58,7 @@
 
 **Triển khai trong Learner Lab.** CDK dùng `BootstraplessSynthesizer` để tạo hai mẫu JSON. CloudFormation dùng `LabRole` có sẵn. Triển khai stack nền trước, lấy `VpcId`, `SubnetIds` và `RouteTableIds`, rồi truyền các giá trị này sang stack ứng dụng. [Mã CDK](../iac/stack.ts) · [Hướng dẫn triển khai](deployment.md)
 
-## 3. Tiến độ, kiểm thử và minh chứng
+## 3. BẢNG TIẾN ĐỘ VÀ KẾT QUẢ KIỂM THỬ
 
 | Mốc ghi nhận (UTC+7) | Công việc | Kết quả | Minh chứng |
 | --- | --- | --- | --- |
@@ -41,7 +70,7 @@
 
 Các mốc trong bảng là thời điểm kỹ thuật ghi nhận từ hệ thống. Thời lượng làm việc của sinh viên được ghi trong bản khai trên website của môn.
 
-## 4. Kế hoạch tuần 2
+## 4. KẾ HOẠCH TUẦN 2
 
 | Công việc dự kiến | Tiêu chí kiểm tra |
 | --- | --- |
@@ -50,6 +79,6 @@ Các mốc trong bảng là thời điểm kỹ thuật ghi nhận từ hệ th�
 | Bổ sung kiểm thử đầu vào sai và kiểm tra xác thực AWS IAM. | Mã HTTP phản ánh đúng từng trường hợp và phân biệt lỗi xác thực với lỗi dữ liệu. |
 | Đối chiếu log Lambda và lưu kết quả kiểm thử. | Có nhật ký hoặc ảnh minh chứng, commit mã nguồn và báo cáo cho tuần 2. |
 
-## 5. Khai báo công cụ hỗ trợ
+## 5. KHAI BÁO CÔNG CỤ HỖ TRỢ
 
 Khai báo công cụ AI đã được điền ở biểu mẫu nộp báo cáo của môn.
