@@ -1,39 +1,47 @@
-# AWS CDK trong AWS Academy Learner Lab
+# AWS CDK trên AWS Learner Lab
 
-Đề tài 813 môn Điện toán đám mây. Dự án triển khai API ghi chú trên AWS Learner Lab bằng hai mẫu CloudFormation được tổng hợp từ AWS CDK. CloudFormation dùng `LabRole` do lab cấp. Mã hạ tầng viết bằng TypeScript, phần xử lý ghi chú viết bằng Python.
+**Đề tài 813 · Cloud Computing · GVHD Huỳnh Xuân Phụng**
 
-## Đọc dự án
+Dự án xây dựng API ghi chú bằng AWS CDK và triển khai qua CloudFormation trong môi trường Learner Lab. Mã TypeScript tổng hợp hai mẫu JSON. CloudFormation dùng `LabRole` có sẵn, còn Lambda chạy mã Python để ghi và đọc ghi chú.
 
-| Cần xem | Nơi xem |
+[Báo cáo tuần 1](docs/week1-report.md) · [Minh chứng](evidence/week1/README.md) · [Kiến trúc](diagrams/architecture.md) · [Hướng dẫn triển khai](docs/deployment.md)
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    CDK["AWS CDK"] --> Synth["cdk synth"] --> CF["CloudFormation + LabRole"]
+    CF --> Base["Stack nền"]
+    CF --> App["Stack ứng dụng"]
+    Base -->|VPC, subnet, bảng định tuyến| App
+```
+
+| Stack | Tài nguyên chính |
 | --- | --- |
-| Luồng triển khai và luồng ghi, đọc ghi chú | [Sơ đồ kiến trúc](diagrams/architecture.md) |
-| Quy trình từ chuẩn bị đến dọn tài nguyên | [Hướng dẫn triển khai và kiểm thử](docs/deployment.md) |
-| Việc đã hoàn thành ở mốc tuần 1 | [Báo cáo tuần 1](docs/week1-report.md) |
-| Trạng thái stack, mã phản hồi HTTP và thời điểm chạy | [Minh chứng tuần 1](evidence/week1/README.md) |
+| `cdk-lab-813-foundation` | VPC, hai subnet cô lập, bảng định tuyến và bucket S3 riêng tư. |
+| `cdk-lab-813-application` | API Gateway, Lambda, gateway endpoint, DynamoDB và CloudWatch. |
 
-## Hai stack trên CloudFormation
+Stack ứng dụng lấy `VpcId`, `SubnetIds` và `RouteTableIds` từ stack nền. API Gateway xác thực bằng AWS IAM rồi gọi Lambda. Hàm ghi hoặc đọc dữ liệu trong DynamoDB qua gateway endpoint và gửi log đến CloudWatch. [Xem luồng ghi và đọc](diagrams/architecture.md)
 
-| Stack | Phần việc |
-| --- | --- |
-| `cdk-lab-813-foundation` | Tạo VPC, hai subnet cô lập và bucket S3 riêng tư. Trả về các ID mạng cần cho stack ứng dụng. |
-| `cdk-lab-813-application` | Dùng mạng của stack nền. Tạo HTTP API, Lambda, gateway endpoint, bảng DynamoDB và cấu hình ghi log trên CloudWatch. |
+CDK dùng `BootstraplessSynthesizer` để tạo mẫu triển khai trong giới hạn của Learner Lab. Mã Lambda nằm trực tiếp trong mẫu ứng dụng. Có thể tải hai mẫu đã tổng hợp lên CloudFormation từ [thư mục `iac/templates/`](iac/templates/).
 
-API Gateway yêu cầu chữ ký AWS IAM. Lambda ghi và đọc dữ liệu từ DynamoDB qua gateway endpoint. S3 thuộc stack nền và được dùng để lưu tệp của đồ án.
+## Cấu trúc mã nguồn
 
-## Mã nguồn và mẫu triển khai
+```text
+aws-cdk-learner-lab/
+├── app/               Mã Lambda và kiểm thử Python
+├── diagrams/          Sơ đồ luồng triển khai và xử lý ghi chú
+├── docs/              Hướng dẫn triển khai và báo cáo theo tuần
+├── evidence/week1/    Ảnh CloudFormation và kết quả kiểm thử API
+├── iac/               Mã CDK, kiểm thử CDK và mẫu CloudFormation
+└── scripts/           Triển khai, kiểm thử trên AWS và dọn tài nguyên
+```
 
-| Cần sửa hoặc kiểm tra | Tệp |
-| --- | --- |
-| Khai báo hai stack và cấu hình tài nguyên | [iac/app.ts](iac/app.ts), [iac/stack.ts](iac/stack.ts) |
-| Quy tắc kiểm tra và lưu ghi chú | [app/handler.py](app/handler.py) |
-| Triển khai, kiểm tra trạng thái và dọn tài nguyên | [scripts/lab.py](scripts/lab.py) |
-| Kiểm thử cấu hình và xử lý dữ liệu | [iac/stack.test.ts](iac/stack.test.ts), [app/test_handler.py](app/test_handler.py) |
+Điểm bắt đầu để đọc mã là [cấu hình hai stack](iac/stack.ts), [hàm xử lý yêu cầu](app/handler.py) và [script thao tác với Learner Lab](scripts/lab.py).
 
-Mẫu đã lưu trong repo gồm [mẫu stack nền](iac/templates/CdkLabFoundation.template.json) và [mẫu stack ứng dụng](iac/templates/CdkLabApplication.template.json). Sau khi sửa mã CDK hoặc hàm Lambda, chạy `npm run synth` để tạo mẫu mới trong `cdk.out`.
+## Chạy tại máy
 
-## Chạy kiểm tra tại máy
-
-Chạy từ thư mục gốc của repo với Node.js và Python. Quy trình gần nhất đã được kiểm tra bằng Node.js 24 và Python 3.12.
+Cần Node.js 22 trở lên và Python 3.11 trở lên. Chạy từ thư mục gốc của repo.
 
 ```sh
 npm ci
@@ -43,15 +51,30 @@ python -m unittest discover -s app -v
 npm run synth
 ```
 
-Để triển khai lên Learner Lab, xem [các bước chuẩn bị phiên AWS, tạo stack và chạy kiểm thử](docs/deployment.md).
+Mẫu mới xuất hiện trong `cdk.out/`. Sau khi sửa cấu hình CDK hoặc hàm Lambda, chạy lại `npm run synth` để mẫu chứa phiên bản mã mới.
 
-## Tiến độ theo tuần
+## Triển khai và kiểm thử trên AWS
 
-| Tuần | Phạm vi |
+Khởi động Learner Lab, lấy phiên AWS tạm và cài `boto3` bằng `python -m pip install boto3`. Thay `ACCOUNT_ID` bằng mã tài khoản lab và `OWNER_TAG` bằng giá trị thẻ người phụ trách. Script mặc định dùng `us-east-1` và các mẫu trong `cdk.out/`.
+
+```sh
+python scripts/lab.py foundation --account ACCOUNT_ID --owner OWNER_TAG
+python scripts/lab.py application --account ACCOUNT_ID --owner OWNER_TAG
+python scripts/lab.py status --account ACCOUNT_ID --owner OWNER_TAG
+python scripts/lab.py smoke --account ACCOUNT_ID --owner OWNER_TAG
+```
+
+Lệnh `smoke` gửi yêu cầu có chữ ký AWS IAM, ghi một ghi chú rồi đọc lại để so dữ liệu. Các bước dùng Console, xử lý lỗi và dọn tài nguyên nằm trong [hướng dẫn triển khai](docs/deployment.md).
+
+## Kết quả và tiến độ
+
+| Mốc | Nội dung |
 | --- | --- |
-| 1 | Thiết kế kiến trúc, dựng hạ tầng nền, gắn thẻ và tổng hợp mẫu. Đã ghi nhận kết quả của cả hai stack và một lượt kiểm thử API. |
-| 2 | Kiểm tra từng chức năng ghi, đọc, ghi đè và xử lý đầu vào sai. |
-| 3 | Rà luồng mạng, xác thực AWS IAM, log Lambda và cảnh báo CloudWatch. |
-| 4 | Kiểm thử tổng thể, tổng kết chi phí, lưu minh chứng, chuẩn bị demo và dọn tài nguyên. |
+| Tuần 1 · Đã ghi nhận | Hai stack đạt `CREATE_COMPLETE` tại `us-east-1` ngày 11/12/2026. Đạt 2/2 kiểm thử CDK và 4/4 kiểm thử Python. Lượt thử API ghi nhận các mã `200`, `400`, `404` và `403` theo từng trường hợp. |
+| Tuần 2 · Kế hoạch | Kiểm thử riêng chức năng ghi, đọc, ghi đè và xử lý đầu vào sai. |
+| Tuần 3 · Kế hoạch | Rà luồng mạng, quyền truy cập, CloudWatch Logs và cảnh báo lỗi Lambda. |
+| Tuần 4 · Kế hoạch | Kiểm thử tổng thể, tổng kết chi phí, chuẩn bị demo và dọn tài nguyên. |
+
+Mã nguồn và hai mẫu CloudFormation của lượt triển khai tuần 1 nằm ở commit `dc77dc1`. [Xem commit tuần 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commit/dc77dc1b59dec3f598047dc8a900987fb7d419f0)
 
 ChatGPT hỗ trợ đọc yêu cầu, thiết kế, viết mã, kiểm thử, soạn tài liệu và triển khai. Nhật ký giờ của sinh viên dựa trên giờ làm thực tế do sinh viên xác nhận.
