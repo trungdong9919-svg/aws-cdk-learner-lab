@@ -1,0 +1,23 @@
+TÓM TẮT KIỂM TRA MÃ NGUỒN TUẦN 1
+Nguồn: nhật ký kiểm tra tại máy dùng cho báo cáo tuần 1.
+
+npm run typecheck
+  Kết quả: đạt. TypeScript không báo lỗi kiểu.
+
+npm test
+  Đạt 2/2 kiểm thử CDK.
+  1. Mạng cô lập và S3 riêng tư của stack nền.
+  2. LabRole, các route có xác thực và endpoint DynamoDB của stack ứng dụng.
+
+python -m unittest -v test_handler (tại commit dc77dc1)
+  Đạt 4/4 kiểm thử Python.
+  test_health_and_invalid_id
+  test_invalid_body_skips_database
+  test_missing_note
+  test_put_and_get
+  Lệnh trong cấu trúc thư mục hiện tại: python -m unittest discover -s app -v
+
+npm run synth
+  Hai mẫu lấy từ cây mã nguồn tại commit dc77dc1:
+  CdkLabFoundation.template.json
+  CdkLabApplication.template.json

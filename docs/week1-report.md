@@ -13,7 +13,9 @@
 ## 1. GITHUB CỦA ĐỀ TÀI
 
 - Mã nguồn công khai trên nhánh `main`. [Mở repository](https://github.com/trungdong9919-svg/aws-cdk-learner-lab)
+- Giới thiệu đề tài, cấu trúc mã nguồn và cách chạy. [README.md](../README.md)
 - Commit `dc77dc1` được tạo lúc 09:03:40 ngày 11/12/2026 (UTC+7) và chứa mã triển khai tuần 1. [Xem commit](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commit/dc77dc1b59dec3f598047dc8a900987fb7d419f0) · [Lịch sử commit](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commits/main/)
+- Ảnh CloudFormation, tóm tắt trạng thái stack, kết quả kiểm tra tại máy và nhật ký kiểm thử API. [Minh chứng tuần 1](../evidence/week1/README.md)
 
 ```text
 aws-cdk-learner-lab/
@@ -25,12 +27,15 @@ aws-cdk-learner-lab/
 │   └── architecture.md
 ├── docs/
 │   ├── deployment.md
+│   ├── week1-design-notes.md
 │   └── week1-report.md
 ├── evidence/
 │   └── week1/
 │       ├── README.md
 │       ├── api-smoke-test.txt
-│       └── cloudformation-stacks.png
+│       ├── cloudformation-stacks.png
+│       ├── local-checks.txt
+│       └── stack-check.txt
 ├── iac/
 │   ├── app.ts
 │   ├── stack.ts
@@ -52,6 +57,8 @@ aws-cdk-learner-lab/
 
 ## 2. KIẾN TRÚC VÀ MINH CHỨNG TUẦN 1
 
+**Mục tiêu tuần 1.** Chốt sơ đồ, dựng hạ tầng nền, áp dụng thẻ tài nguyên và kiểm tra cách triển khai trong giới hạn quyền của Learner Lab. Thiết kế tách phần mạng và lưu tệp khỏi vòng đời ứng dụng ghi chú. [Ghi chú thiết kế và lý do chọn phương án](week1-design-notes.md)
+
 **Stack nền.** Cấu hình một VPC, hai subnet cô lập ở hai vùng sẵn sàng, bảng định tuyến và bucket S3 riêng tư. Bucket chặn truy cập công khai, yêu cầu kết nối mã hóa và dùng SSE-S3. Gắn thẻ `Project` và `Owner` cho các tài nguyên hỗ trợ. [Mẫu stack nền](../iac/templates/CdkLabFoundation.template.json)
 
 **Stack ứng dụng.** API Gateway xác thực yêu cầu bằng AWS IAM rồi gọi Lambda. Lambda chạy trong subnet cô lập, ghi và đọc ghi chú trong DynamoDB qua gateway endpoint. CloudWatch lưu log Lambda để theo dõi lỗi. [Sơ đồ kiến trúc](../diagrams/architecture.md) · [Mẫu stack ứng dụng](../iac/templates/CdkLabApplication.template.json)
@@ -62,13 +69,13 @@ aws-cdk-learner-lab/
 
 | Mốc ghi nhận (UTC+7) | Công việc | Kết quả | Minh chứng |
 | --- | --- | --- | --- |
-| 11/12, 08:57:56 và 09:01:23 | Tạo stack nền tại `us-east-1`, kiểm tra `LabRole` và lấy kết quả đầu ra. | `CREATE_COMPLETE`. Đã ghi nhận VPC, subnet, bảng định tuyến và bucket S3. | [Ảnh CloudFormation](../evidence/week1/cloudformation-stacks.png) |
-| 11/12, 09:01:39 | Tạo stack ứng dụng với thông số mạng của stack nền. | `CREATE_COMPLETE`. Stack trả về `ApiUrl` và `TableName`. | [Minh chứng triển khai](../evidence/week1/README.md) |
+| 11/12, 08:57:56 và 09:01:23 | Tạo stack nền tại `us-east-1`, kiểm tra `LabRole` và lấy kết quả đầu ra. | `CREATE_COMPLETE`. Đã ghi nhận VPC, subnet, bảng định tuyến và bucket S3. | [Ảnh CloudFormation](../evidence/week1/cloudformation-stacks.png) · [Kết quả kiểm tra stack](../evidence/week1/stack-check.txt) |
+| 11/12, 09:01:39 và 09:07:36 | Tạo stack ứng dụng với thông số mạng của stack nền và đối chiếu lại hai stack. | `CREATE_COMPLETE`. Stack trả về `ApiUrl` và `TableName`. | [Kết quả kiểm tra stack](../evidence/week1/stack-check.txt) |
 | 11/12, 09:03:40 | Lưu mã CDK, mã ứng dụng, bộ kiểm thử và mẫu CloudFormation vào Git. | Commit `dc77dc1` nằm trong kỳ báo cáo. | [Mã tại commit tuần 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/tree/dc77dc1b59dec3f598047dc8a900987fb7d419f0) |
-| 11/12 | Kiểm tra kiểu TypeScript, chạy bộ kiểm thử CDK và Python, tổng hợp mẫu. | 2/2 kiểm thử CDK và 4/4 kiểm thử Python đạt. | [Kiểm thử CDK](../iac/stack.test.ts) · [Kiểm thử Python](../app/test_handler.py) |
+| 11/12 | Kiểm tra kiểu TypeScript, chạy bộ kiểm thử CDK và Python, tổng hợp mẫu. | 2/2 kiểm thử CDK và 4/4 kiểm thử Python đạt. | [Kết quả kiểm tra tại máy](../evidence/week1/local-checks.txt) |
 | 11/12, 09:07:39 | Kiểm thử API trực tiếp trên AWS Learner Lab. | `/health`, ghi và đọc cùng một ghi chú trả `200`. Thiếu tiêu đề trả `400`, ghi chú chưa tồn tại trả `404`, thiếu chữ ký trả `403`. | [Nhật ký kiểm thử](../evidence/week1/api-smoke-test.txt) |
 
-Các mốc trong bảng là thời điểm kỹ thuật ghi nhận từ hệ thống. Thời lượng làm việc của sinh viên được ghi trong bản khai trên website của môn.
+Các mốc trong bảng ghi thời điểm thao tác trên hệ thống. Thời lượng làm việc được khai riêng ở biểu mẫu của môn.
 
 ## 4. KẾ HOẠCH TUẦN 2
 

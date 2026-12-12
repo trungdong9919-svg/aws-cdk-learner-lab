@@ -13,6 +13,12 @@ Minh chứng được ghi nhận ngày 11/12/2026 trong AWS Learner Lab, khu v�
 
 Ảnh ghi tên stack, thời điểm tạo và trạng thái ở thời điểm chụp. Stack nền có bốn đầu ra `VpcId`, `SubnetIds`, `RouteTableIds`, `ArtifactsBucket`. CloudFormation sử dụng `LabRole` để triển khai.
 
+[Bản tóm tắt kiểm tra stack](stack-check.txt) ghi kết quả stack nền lúc 09:01:23 và kết quả đối chiếu cả hai stack lúc 09:07:36.
+
+## Kiểm tra mã nguồn và tổng hợp mẫu
+
+Đạt kiểm tra kiểu TypeScript, 2/2 kiểm thử CDK và 4/4 kiểm thử Python. Lượt tổng hợp mẫu tạo hai tệp JSON cho CloudFormation. [Bản tóm tắt kết quả kiểm tra tại máy](local-checks.txt)
+
 ## Lượt kiểm thử API
 
 | Thứ tự | Kiểm tra | HTTP ghi nhận |

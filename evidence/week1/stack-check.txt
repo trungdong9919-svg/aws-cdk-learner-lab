@@ -1,0 +1,15 @@
+TÓM TẮT KIỂM TRA STACK TRÊN AWS LEARNER LAB
+Ngày 11/12/2026, khu vực us-east-1, giờ UTC+7.
+
+09:01:23 — cdk-lab-813-foundation ở trạng thái CREATE_COMPLETE.
+  CloudFormation service role: LabRole.
+  Đầu ra ghi nhận: VpcId, SubnetIds, RouteTableIds, ArtifactsBucket.
+  Tài nguyên ghi nhận: 1 VPC, 2 subnet, 2 bảng định tuyến,
+  2 liên kết subnet với bảng định tuyến, 1 bucket S3 và 1 bucket policy.
+
+09:07:36 — kiểm tra lại cả hai stack.
+  cdk-lab-813-foundation: CREATE_COMPLETE; service role LabRole.
+  cdk-lab-813-application: CREATE_COMPLETE; service role LabRole.
+  Đầu ra stack ứng dụng ghi nhận: ApiUrl và TableName.
+
+Bản đăng công khai giữ mốc giờ, khu vực, tên stack, trạng thái và tên đầu ra.
