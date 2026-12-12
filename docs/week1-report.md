@@ -1,44 +1,55 @@
 # Báo cáo tiến độ tuần 1
 
-Đề tài 813 môn Điện toán đám mây. Kỳ báo cáo từ 04/12 đến 11/12/2026. Lượt triển khai và kiểm thử có minh chứng được thực hiện trong AWS Learner Lab tại `us-east-1` ngày 11/12/2026.
-
-## 1. Mục tiêu
-
-Tuần 1 tập trung dựng VPC, subnet và bucket S3, áp dụng thẻ tài nguyên và kiểm tra quy trình sử dụng `LabRole`. Đề tài cần có hai mẫu CloudFormation để tách stack nền khỏi stack ứng dụng. [Xem sơ đồ kiến trúc](../diagrams/architecture.md).
-
-## 2. Hạ tầng đã cấu hình
-
-| Hạng mục | Kết quả |
+| Thông tin | Nội dung |
 | --- | --- |
-| VPC và subnet | Dựng một VPC với hai subnet cô lập ở hai vùng sẵn sàng. `VpcId`, `SubnetIds` và `RouteTableIds` được dùng làm tham số cho stack ứng dụng. |
-| S3 | Dựng bucket riêng tư, chặn truy cập công khai, bật mã hóa phía S3 và yêu cầu kết nối mã hóa. |
-| Quyền và thẻ | CloudFormation dùng `LabRole` do lab cung cấp. `Project` và `Owner` được dùng để nhận diện tài nguyên của đề tài. |
-| App ghi chú | Dựng sớm HTTP API, Lambda, DynamoDB và gateway endpoint. API yêu cầu xác thực AWS IAM. |
+| Đề tài | 813 - AWS CDK in a Restricted-Permission Environment: synth and Deploy via CloudFormation |
+| Môn học | Điện toán đám mây |
+| Giảng viên hướng dẫn | Huỳnh Xuân Phụng |
+| Kỳ báo cáo | 03/12–12/12/2026 |
+| Phân công | Trưởng nhóm phụ trách kiến trúc, hạ tầng CDK, triển khai và kiểm thử |
 
-CDK tổng hợp mẫu bằng `BootstraplessSynthesizer`. Mã Python của Lambda nằm trực tiếp trong mẫu ứng dụng. Script kiểm tra tài khoản trước khi chạy `ValidateTemplate` và tạo stack nền trước stack ứng dụng.
+## 1. GitHub và mã nguồn
 
-## 3. Kiểm thử và kết quả
+- Repo công khai. [Mở repository](https://github.com/trungdong9919-svg/aws-cdk-learner-lab)
+- Commit `dc77dc1` ngày 11/12/2026 lúc 09:03:40 (UTC+7) chứa mã đã dùng trong lượt triển khai tuần 1. [Xem commit](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commit/dc77dc1b59dec3f598047dc8a900987fb7d419f0)
 
-| Phần kiểm tra | Kết quả ghi nhận |
+| Thư mục | Nội dung chính |
 | --- | --- |
-| Tổng hợp và triển khai | Kiểm tra kiểu TypeScript đạt. Hai mẫu tổng hợp được lưu trong repo. Hai stack trên AWS đạt `CREATE_COMPLETE`. |
-| CDK | Hai kiểm thử đạt. Kiểm tra mạng cô lập, S3 riêng tư, xác thực API và cấu hình ứng dụng. |
-| Python | Bốn kiểm thử đạt. Kiểm tra tạo và đọc ghi chú, nội dung sai, ghi chú chưa có và kiểm tra `/health` hoặc mã không hợp lệ. |
-| API trên AWS | Kiểm tra `/health`, ghi và đọc ghi chú đều trả `200`. Dữ liệu đọc khớp dữ liệu gửi vào. |
-| Các trường hợp lỗi | Thiếu tiêu đề trả `400`, ghi chú chưa tồn tại trả `404` và yêu cầu thiếu chữ ký trả `403`. |
+| [`iac/`](../iac/) | Mã CDK TypeScript, kiểm thử CDK và hai mẫu CloudFormation trong `iac/templates/`. |
+| [`app/`](../app/) | Hàm Lambda xử lý ghi chú và kiểm thử Python. |
+| [`scripts/`](../scripts/) | Script tổng hợp quy trình triển khai hai stack, xem trạng thái, kiểm thử API và dọn tài nguyên. |
+| [`diagrams/`](../diagrams/) và [`docs/`](../docs/) | Sơ đồ hệ thống, hướng dẫn triển khai và báo cáo tiến độ. |
+| [`evidence/week1/`](../evidence/week1/) | Ảnh CloudFormation và nhật ký kiểm thử API. |
 
-`GET /health` chỉ kiểm tra đường gọi từ API Gateway đến Lambda. Lượt kiểm thử dùng `PUT` rồi `GET` trên cùng một mã để kiểm tra cả hai chiều ghi và đọc từ DynamoDB. [Xem ảnh và nhật ký đã rút gọn](../evidence/week1/README.md).
+## 2. Kiến trúc và phần việc đã làm
 
-## 4. Mốc ghi nhận ngày 11/12/2026
+**Stack nền.** Cấu hình một VPC, hai subnet cô lập ở hai vùng sẵn sàng, bảng định tuyến và bucket S3 riêng tư. Bucket chặn truy cập công khai, yêu cầu kết nối mã hóa và dùng SSE-S3. Gắn thẻ `Project` và `Owner` cho các tài nguyên hỗ trợ. [Mẫu stack nền](../iac/templates/CdkLabFoundation.template.json)
 
-| Thời điểm (UTC+7) | Mốc kỹ thuật |
+**Stack ứng dụng.** API Gateway xác thực yêu cầu bằng AWS IAM rồi gọi Lambda. Lambda chạy trong subnet cô lập, ghi và đọc ghi chú trong DynamoDB qua gateway endpoint. CloudWatch lưu log Lambda để theo dõi lỗi. [Sơ đồ kiến trúc](../diagrams/architecture.md) · [Mẫu stack ứng dụng](../iac/templates/CdkLabApplication.template.json)
+
+**Triển khai trong Learner Lab.** CDK dùng `BootstraplessSynthesizer` để tạo hai mẫu JSON. CloudFormation dùng `LabRole` có sẵn. Triển khai stack nền trước, lấy `VpcId`, `SubnetIds` và `RouteTableIds`, rồi truyền các giá trị này sang stack ứng dụng. [Mã CDK](../iac/stack.ts) · [Hướng dẫn triển khai](deployment.md)
+
+## 3. Tiến độ, kiểm thử và minh chứng
+
+| Mốc ghi nhận (UTC+7) | Công việc | Kết quả | Minh chứng |
+| --- | --- | --- | --- |
+| 11/12, 08:57:56 và 09:01:23 | Tạo stack nền tại `us-east-1`, kiểm tra `LabRole` và lấy kết quả đầu ra. | `CREATE_COMPLETE`. Đã ghi nhận VPC, subnet, bảng định tuyến và bucket S3. | [Ảnh CloudFormation](../evidence/week1/cloudformation-stacks.png) |
+| 11/12, 09:01:39 | Tạo stack ứng dụng với thông số mạng của stack nền. | `CREATE_COMPLETE`. Stack trả về `ApiUrl` và `TableName`. | [Minh chứng triển khai](../evidence/week1/README.md) |
+| 11/12, 09:03:40 | Lưu mã CDK, mã ứng dụng, bộ kiểm thử và mẫu CloudFormation vào Git. | Commit `dc77dc1` nằm trong kỳ báo cáo. | [Mã tại commit tuần 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/tree/dc77dc1b59dec3f598047dc8a900987fb7d419f0) |
+| 11/12 | Kiểm tra kiểu TypeScript, chạy bộ kiểm thử CDK và Python, tổng hợp mẫu. | 2/2 kiểm thử CDK và 4/4 kiểm thử Python đạt. | [Kiểm thử CDK](../iac/stack.test.ts) · [Kiểm thử Python](../app/test_handler.py) |
+| 11/12, 09:07:39 | Kiểm thử API trực tiếp trên AWS Learner Lab. | `/health`, ghi và đọc cùng một ghi chú trả `200`. Thiếu tiêu đề trả `400`, ghi chú chưa tồn tại trả `404`, thiếu chữ ký trả `403`. | [Nhật ký kiểm thử](../evidence/week1/api-smoke-test.txt) |
+
+Các mốc trong bảng là thời điểm kỹ thuật ghi nhận từ hệ thống. Thời lượng làm việc của sinh viên được ghi trong bản khai trên website của môn.
+
+## 4. Kế hoạch tuần 2
+
+| Công việc dự kiến | Tiêu chí kiểm tra |
 | --- | --- |
-| 08:57:56 | CloudFormation bắt đầu tạo stack nền. |
-| 09:01:23 | Nhận trạng thái hoàn tất của stack nền và các giá trị `Outputs`. |
-| 09:01:39 | CloudFormation bắt đầu tạo stack ứng dụng. |
-| 09:03:40 | Git ghi nhận commit `dc77dc1`, chứa mã nguồn và hai mẫu CloudFormation. |
-| 09:07:39 | Bắt đầu lượt kiểm thử API đã lưu minh chứng. |
+| Rà cấu hình API Gateway, Lambda và DynamoDB. | Xác định được route, hàm xử lý và bảng dữ liệu tương ứng. |
+| Kiểm thử ghi mới, đọc lại và ghi đè cùng một mã ghi chú. | Nội dung trả về khớp giá trị được ghi gần nhất. |
+| Bổ sung kiểm thử đầu vào sai và kiểm tra xác thực AWS IAM. | Mã HTTP phản ánh đúng từng trường hợp và phân biệt lỗi xác thực với lỗi dữ liệu. |
+| Đối chiếu log Lambda và lưu kết quả kiểm thử. | Có nhật ký hoặc ảnh minh chứng, commit mã nguồn và báo cáo cho tuần 2. |
 
-## 5. Phạm vi kiểm tra tiếp theo
+## 5. Khai báo công cụ hỗ trợ
 
-Tuần 2 tập trung kiểm thử từng chức năng, gồm ghi đè theo cùng `id`, đầu vào sai và dữ liệu đọc lại. Khi thao tác thất bại, đối chiếu phản hồi API với log Lambda và kết quả lưu trong DynamoDB. [Xem hướng dẫn chạy lại](deployment.md).
+Khai báo công cụ AI đã được điền ở biểu mẫu nộp báo cáo của môn.
