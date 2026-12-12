@@ -77,4 +77,4 @@ Lệnh `smoke` gửi yêu cầu có chữ ký AWS IAM, ghi một ghi chú rồi 
 
 Mã nguồn và hai mẫu CloudFormation của lượt triển khai tuần 1 nằm ở commit `dc77dc1`. [Xem commit tuần 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commit/dc77dc1b59dec3f598047dc8a900987fb7d419f0)
 
-ChatGPT hỗ trợ đọc yêu cầu, thiết kế, viết mã, kiểm thử, soạn tài liệu và triển khai. Nhật ký giờ của sinh viên dựa trên giờ làm thực tế do sinh viên xác nhận.
+Có sử dụng ChatGPT để hỗ trợ kỹ thuật và soạn tài liệu.
