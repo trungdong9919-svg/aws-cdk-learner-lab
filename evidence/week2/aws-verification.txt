@@ -1,0 +1,40 @@
+CloudFormation deployment
+Account [masked] | Region us-east-1 | 2026-12-18T07:03:33+07:00
+cdk-lab-813-application stack_update_complete requested
+UPDATE_COMPLETE
+
+API Gateway and Lambda verification
+Account [masked] | Region us-east-1 | 2026-12-18T07:04:24+07:00
+PASS signed GET health: HTTP 200 lambda_request_id=5a0c9ced-87a1-49b1-84d6-7cd9f29e3b58
+PASS signed GET missing note: HTTP 404 lambda_request_id=79af3aa8-131a-4f4d-9d97-cae04e67ef33
+PASS signed PUT create: HTTP 200 lambda_request_id=2c292034-f006-40a2-a7fb-0cb59c25cb9c
+PASS signed GET read: HTTP 200 lambda_request_id=194eedc0-042e-4f93-b3ce-560bde3f04ed
+PASS signed PUT overwrite: HTTP 200 lambda_request_id=b45e305c-5229-47ed-8df4-533687be289e
+PASS signed GET read updated: HTTP 200 lambda_request_id=e3f4aada-0f64-40b4-b4a4-35e3cba998b6
+PASS signed PUT missing title: HTTP 400 lambda_request_id=bbbe0069-8253-41bc-9a5b-3e14adccc9cd
+PASS signed PUT blank title: HTTP 400 lambda_request_id=7ff47e81-dfee-4a70-9282-e0eb0a6f4255
+PASS signed PUT malformed JSON: HTTP 400 lambda_request_id=4ad1489a-a627-44f2-aeee-6e5e66868c4d
+PASS signed PUT wrong field type: HTTP 400 lambda_request_id=f3fd1f4b-79ad-4a26-acef-29d6253b0e2f
+PASS signed PUT title too long: HTTP 400 lambda_request_id=f3becd38-1ef2-4b7f-8096-9b7037f1a572
+PASS signed PUT text too long: HTTP 400 lambda_request_id=66638dcd-2e86-47cb-8e64-7b1ac55a3930
+PASS signed GET invalid note ID: HTTP 400 lambda_request_id=33a3fbcb-dd18-41e5-859b-d3af314413b9
+PASS signed GET read after rejected writes: HTTP 200 lambda_request_id=89ce8657-a985-4644-924e-05afb677cdec
+PASS unsigned GET /health: HTTP 403
+PASS unsigned GET /notes/{id}: HTTP 403
+PASS unsigned PUT /notes/{id}: HTTP 403
+Waiting for CloudWatch Logs: /aws/lambda/cdk-lab-813-application-api
+MATCH 2026-12-18T07:04:26+07:00 5a0c9ced-87a1-49b1-84d6-7cd9f29e3b58 GET /health HTTP 200
+MATCH 2026-12-18T07:04:34+07:00 79af3aa8-131a-4f4d-9d97-cae04e67ef33 GET /notes/{id} HTTP 404
+MATCH 2026-12-18T07:04:36+07:00 2c292034-f006-40a2-a7fb-0cb59c25cb9c PUT /notes/{id} HTTP 200
+MATCH 2026-12-18T07:04:37+07:00 194eedc0-042e-4f93-b3ce-560bde3f04ed GET /notes/{id} HTTP 200
+MATCH 2026-12-18T07:04:38+07:00 b45e305c-5229-47ed-8df4-533687be289e PUT /notes/{id} HTTP 200
+MATCH 2026-12-18T07:04:40+07:00 e3f4aada-0f64-40b4-b4a4-35e3cba998b6 GET /notes/{id} HTTP 200
+MATCH 2026-12-18T07:04:41+07:00 bbbe0069-8253-41bc-9a5b-3e14adccc9cd PUT /notes/{id} HTTP 400
+MATCH 2026-12-18T07:04:42+07:00 7ff47e81-dfee-4a70-9282-e0eb0a6f4255 PUT /notes/{id} HTTP 400
+MATCH 2026-12-18T07:04:43+07:00 4ad1489a-a627-44f2-aeee-6e5e66868c4d PUT /notes/{id} HTTP 400
+MATCH 2026-12-18T07:04:44+07:00 f3fd1f4b-79ad-4a26-acef-29d6253b0e2f PUT /notes/{id} HTTP 400
+MATCH 2026-12-18T07:04:45+07:00 f3becd38-1ef2-4b7f-8096-9b7037f1a572 PUT /notes/{id} HTTP 400
+MATCH 2026-12-18T07:04:46+07:00 66638dcd-2e86-47cb-8e64-7b1ac55a3930 PUT /notes/{id} HTTP 400
+MATCH 2026-12-18T07:04:47+07:00 33a3fbcb-dd18-41e5-859b-d3af314413b9 GET /notes/{id} HTTP 400
+MATCH 2026-12-18T07:04:48+07:00 89ce8657-a985-4644-924e-05afb677cdec GET /notes/{id} HTTP 200
+Week 2 passed: 17 HTTP checks, 14 matching Lambda logs

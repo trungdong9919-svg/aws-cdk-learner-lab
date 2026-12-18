@@ -1,0 +1,39 @@
+Kiểm tra tại máy từ commit b15d891 | 2026-12-18 07:08:23 +07:00
+
+> aws-cdk-learner-lab@1.0.0 typecheck
+> tsc --noEmit
+
+
+> aws-cdk-learner-lab@1.0.0 test
+> node --import tsx --test iac/stack.test.ts
+
+✔ foundation creates an isolated network and private S3 bucket (2389.9237ms)
+✔ application uses LabRole, authenticated routes and a DynamoDB endpoint (403.9352ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3140.1769
+test_health_and_invalid_id (test_handler.NotesTest.test_health_and_invalid_id) ... ok
+test_invalid_body_skips_database (test_handler.NotesTest.test_invalid_body_skips_database) ... ok
+test_invalid_input_is_rejected_without_touching_the_table (test_handler.NotesTest.test_invalid_input_is_rejected_without_touching_the_table) ... ok
+test_invalid_request_log_contains_only_correlation_fields (test_handler.NotesTest.test_invalid_request_log_contains_only_correlation_fields) ... ok
+test_missing_note (test_handler.NotesTest.test_missing_note) ... ok
+test_overwrite_then_read_latest_note (test_handler.NotesTest.test_overwrite_then_read_latest_note) ... ok
+test_put_and_get (test_handler.NotesTest.test_put_and_get) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+OK
+
+> aws-cdk-learner-lab@1.0.0 synth
+> cdk synth --quiet
+
+AI agent detected
+Successfully synthesized to C:\Môn học\aws-cdk-learner-lab\cdk.out
+Supply a stack id (CdkLabFoundation, CdkLabApplication) to display its template.
+86 feature flags are not configured. Run 'cdk flags --unstable=flags' to learn more.

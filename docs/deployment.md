@@ -55,6 +55,22 @@ Script đọc `ApiUrl`, ký yêu cầu bằng SigV4, tạo một mã ghi chú m�
 
 `GET /health` cho biết API gọi được Lambda. Thao tác ghi rồi đọc cùng một mã kiểm tra thêm đường nối đến DynamoDB. [Xem mã HTTP từ lượt chạy tuần 1](../evidence/week1/README.md).
 
+### Kiểm thử tuần 2 và đối chiếu CloudWatch Logs
+
+Cập nhật stack ứng dụng bằng mẫu mới để Lambda trả mã yêu cầu trong header `X-Notes-Request-Id`. Nếu stack nền đã chạy, có thể cập nhật trực tiếp stack ứng dụng.
+
+```powershell
+python scripts/lab.py application --account ACCOUNT_ID --owner OWNER_TAG --templates iac/templates
+python -u scripts/lab.py verify-week2 --account ACCOUNT_ID --owner OWNER_TAG 2>&1 |
+    Tee-Object -FilePath week2-run.txt
+```
+
+Lệnh `verify-week2` kiểm tra 14 yêu cầu ký SigV4 và 3 yêu cầu không ký. Các ca kiểm thử gồm ghi, đọc, ghi đè, đọc ghi chú chưa có và gửi dữ liệu sai. Sau các lượt ghi bị từ chối, script đọc lại và so với bản cập nhật gần nhất. Mỗi lượt dùng một mã ghi chú mới.
+
+Script đối chiếu `route` và mã HTTP theo mã yêu cầu Lambda trong log group `/aws/lambda/cdk-lab-813-application-api`. Các yêu cầu không ký phải bị API Gateway từ chối và không có header do Lambda tạo. Phiên AWS chạy kiểm thử cần quyền `execute-api:Invoke` và `logs:FilterLogEvents` cho tài nguyên tương ứng. Có thể mất một lúc để log xuất hiện.
+
+Trên Windows, nếu Python từ MSYS2 báo lỗi xác minh chứng chỉ, dùng Python bản Windows với kho chứng chỉ của hệ điều hành hoặc cấu hình CA tin cậy cho môi trường Python đang chạy.
+
 ## 5. Tìm nguyên nhân khi lỗi
 
 | Dấu hiệu | Kiểm tra trước |
