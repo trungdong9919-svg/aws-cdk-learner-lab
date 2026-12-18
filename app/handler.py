@@ -1,11 +1,16 @@
 import base64
 import binascii
 import json
+import logging
 import os
 import re
 
 
 NOTE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+REQUEST_ID = re.compile(r"[0-9A-Fa-f-]{36}")
+ROUTES = {"GET /health", "PUT /notes/{id}", "GET /notes/{id}"}
+LOGGER = logging.getLogger(__name__)
+LOGGER.setLevel(logging.INFO)
 
 
 def response(status, body):
@@ -42,7 +47,7 @@ def parse_note(event):
     return {"title": title.strip(), "text": text}
 
 
-def handler(event, _context):
+def handle_request(event):
     route = event.get("routeKey")
     if route == "GET /health":
         return response(200, {"status": "ok"})
@@ -65,3 +70,14 @@ def handler(event, _context):
     if note is None:
         return response(404, {"error": "Note not found"})
     return response(200, note)
+
+
+def handler(event, context):
+    result = handle_request(event)
+    request_id = getattr(context, "aws_request_id", "")
+    if REQUEST_ID.fullmatch(request_id):
+        result["headers"]["X-Notes-Request-Id"] = request_id
+        route = event.get("routeKey")
+        LOGGER.info("notes_request id=%s route=%s status=%d", request_id,
+                    route if route in ROUTES else "unknown", result["statusCode"])
+    return result

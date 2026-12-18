@@ -3,9 +3,11 @@ import argparse
 from datetime import datetime
 import json
 from pathlib import Path
+import re
 import sys
+from time import monotonic, sleep
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from uuid import uuid4
 
 import boto3
@@ -88,16 +90,29 @@ def deploy(client, stage, owner, role, template_dir):
     return find_stack(client, name)
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs):
+        return None
+
+
+def send_api_request(session, url, method, data=None, *, signed=True):
+    request = AWSRequest(method=method, url=url, data=data, headers={"Content-Type": "application/json"})
+    if signed:
+        credentials = session.get_credentials().get_frozen_credentials()
+        SigV4Auth(credentials, "execute-api", session.region_name).add_auth(request)
+    prepared = request.prepare()
+    outgoing = Request(prepared.url, data=data, headers=dict(prepared.headers), method=method)
+    try:
+        with build_opener(NoRedirect()).open(outgoing, timeout=30) as result:
+            return result.status, result.read(), result.headers
+    except HTTPError as error:
+        with error:
+            return error.code, error.read(), error.headers
+
+
 def api_request(session, url, method, expected, body=None):
     data = json.dumps(body).encode("utf-8") if body is not None else None
-    request = AWSRequest(method=method, url=url, data=data, headers={"Content-Type": "application/json"})
-    SigV4Auth(session.get_credentials().get_frozen_credentials(), "execute-api", session.region_name).add_auth(request)
-    signed = request.prepare()
-    try:
-        with urlopen(Request(signed.url, data=data, headers=dict(signed.headers), method=method), timeout=30) as result:
-            code, content = result.status, result.read()
-    except HTTPError as error:
-        code, content = error.code, error.read()
+    code, content, _ = send_api_request(session, url, method, data)
     if code != expected:
         raise RuntimeError(f"{method} {url}: expected HTTP {expected}, received {code} {content[:250]!r}")
     print(method, url, f"HTTP {code}")
@@ -128,9 +143,100 @@ def smoke(session, client, owner):
     print("Smoke test passed")
 
 
+def verify_notes_api(session, url):
+    # The configured stage limits normal traffic to five requests per second.
+    note_path = "/notes/week2-" + uuid4().hex
+    initial = {"title": "Ghi chú tuần 2", "text": "Bản đầu"}
+    updated = {"title": "Ghi chú tuần 2", "text": "Bản cập nhật"}
+    note_id = note_path.rsplit("/", 1)[1]
+    validation_error = {"error": "Supply a non-empty title and optional text"}
+    cases = [
+        ("health", "GET", "/health", None, 200, {"status": "ok"}),
+        ("missing note", "GET", note_path, None, 404, {"error": "Note not found"}),
+        ("create", "PUT", note_path, initial, 200, {"id": note_id, **initial}),
+        ("read", "GET", note_path, None, 200, {"id": note_id, **initial}),
+        ("overwrite", "PUT", note_path, updated, 200, {"id": note_id, **updated}),
+        ("read updated", "GET", note_path, None, 200, {"id": note_id, **updated}),
+        ("missing title", "PUT", note_path, {}, 400, validation_error),
+        ("blank title", "PUT", note_path, {"title": "  "}, 400, validation_error),
+        ("malformed JSON", "PUT", note_path, b'{"title":', 400, validation_error),
+        ("wrong field type", "PUT", note_path, {"title": "Valid", "text": 3}, 400, validation_error),
+        ("title too long", "PUT", note_path, {"title": "a" * 121}, 400, validation_error),
+        ("text too long", "PUT", note_path, {"title": "Valid", "text": "a" * 2001}, 400, validation_error),
+        ("invalid note ID", "GET", "/notes/invalid.id", None, 400, {"error": "Invalid note ID"}),
+        ("read after rejected writes", "GET", note_path, None, 200, {"id": note_id, **updated}),
+    ]
+    expected_logs = {}
+    for label, method, path, body, status, payload in cases:
+        data = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8") if body is not None else None
+        code, raw, headers = send_api_request(session, url + path, method, data)
+        if code != status:
+            raise RuntimeError(f"{label}: expected HTTP {status}, got {code}")
+        if json.loads(raw) != payload:
+            raise RuntimeError(f"{label}: unexpected response body")
+        request_id = headers.get("X-Notes-Request-Id", "")
+        if not re.fullmatch(r"[0-9A-Fa-f-]{36}", request_id) or request_id in expected_logs:
+            raise RuntimeError(f"{label}: missing or repeated Lambda request ID. Deploy the current template.")
+        route = method + (" /health" if path == "/health" else " /notes/{id}")
+        expected_logs[request_id] = (route, status)
+        print(f"PASS signed {method} {label}: HTTP {code} lambda_request_id={request_id}", flush=True)
+        sleep(0.25)
+
+    for method, path, data in [
+        ("GET", "/health", None),
+        ("GET", note_path, None),
+        ("PUT", note_path, json.dumps(initial).encode("utf-8")),
+    ]:
+        code, _, headers = send_api_request(session, url + path, method, data, signed=False)
+        if code not in (401, 403) or headers.get("X-Notes-Request-Id"):
+            raise RuntimeError(f"Unsigned {method} {path}: expected gateway rejection, got HTTP {code}")
+        print(f"PASS unsigned {method} {'/health' if path == '/health' else '/notes/{id}'}: HTTP {code}", flush=True)
+        sleep(0.25)
+    return expected_logs
+
+
+def confirm_lambda_logs(client, log_group, start, expected):
+    missing = dict(expected)
+    deadline = monotonic() + 55
+    print(f"Waiting for CloudWatch Logs: {log_group}", flush=True)
+    paginator = client.get_paginator("filter_log_events")
+    while True:
+        for page in paginator.paginate(logGroupName=log_group, startTime=start, filterPattern='"notes_request"'):
+            for event in page.get("events", []):
+                match = re.search(r"notes_request id=([0-9A-Fa-f-]{36}) route=(.+?) status=(\d{3})\s*$",
+                                  event["message"])
+                if not match or match[1] not in missing:
+                    continue
+                request_id, route, status = match.groups()
+                if missing[request_id] != (route, int(status)):
+                    raise RuntimeError(f"CloudWatch log does not match HTTP result for {request_id}")
+                del missing[request_id]
+                timestamp = datetime.fromtimestamp(event["timestamp"] / 1000).astimezone().isoformat(timespec="seconds")
+                print(f"MATCH {timestamp} {request_id} {route} HTTP {status}", flush=True)
+        if not missing:
+            return
+        if monotonic() >= deadline:
+            raise RuntimeError(f"CloudWatch did not return {len(missing)} of {len(expected)} Lambda log entries in time")
+        sleep(5)
+
+
+def verify_week2(session, client, owner):
+    stack_name = STACKS["application"][0]
+    stack = owned_stack(client, stack_name, owner)
+    if not stack or stack["StackStatus"] not in {"CREATE_COMPLETE", "UPDATE_COMPLETE", "UPDATE_ROLLBACK_COMPLETE"}:
+        raise SystemExit("Deploy the current application template successfully before running the Week 2 check.")
+    url = outputs(stack)["ApiUrl"]
+    if not re.fullmatch(r"https://[a-z0-9]+\.execute-api\." + re.escape(session.region_name) + r"\.amazonaws\.com", url):
+        raise SystemExit("The application's ApiUrl does not match the Learner Lab API Gateway endpoint.")
+    start = int(datetime.now().timestamp() * 1000) - 30000
+    expected = verify_notes_api(session, url)
+    confirm_lambda_logs(session.client("logs"), f"/aws/lambda/{stack_name}-api", start, expected)
+    print(f"Week 2 passed: {len(expected) + 3} HTTP checks, {len(expected)} matching Lambda logs")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["foundation", "application", "status", "smoke", "cleanup"])
+    parser.add_argument("action", choices=["foundation", "application", "status", "smoke", "verify-week2", "cleanup"])
     parser.add_argument("--account", required=True, help="12-digit AWS Learner Lab account ID")
     parser.add_argument("--owner", required=True, help="Value of the Owner tag")
     parser.add_argument("--region", default="us-east-1", choices=["us-east-1", "us-west-2"])
@@ -148,6 +254,8 @@ def main():
         print(stack["StackStatus"], json.dumps(outputs(stack), indent=2))
     elif args.action == "smoke":
         smoke(session, client, args.owner)
+    elif args.action == "verify-week2":
+        verify_week2(session, client, args.owner)
     else:
         order = ("application", "foundation") if args.action == "cleanup" else tuple(STACKS)
         for stage in order:

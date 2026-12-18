@@ -34,6 +34,8 @@ test('application uses LabRole, authenticated routes and a DynamoDB endpoint', (
   });
   const routes = Object.values(template.findResources('AWS::ApiGatewayV2::Route'));
   assert.ok(routes.every(route => route.Properties.AuthorizationType === 'AWS_IAM'));
+  assert.deepEqual(routes.map(route => route.Properties.RouteKey).sort(),
+    ['GET /health', 'GET /notes/{id}', 'PUT /notes/{id}']);
   template.hasResourceProperties('AWS::EC2::VPCEndpoint', { VpcEndpointType: 'Gateway' });
   template.hasResourceProperties('AWS::DynamoDB::Table', { BillingMode: 'PAY_PER_REQUEST' });
   template.hasResourceProperties('AWS::Logs::LogGroup', { RetentionInDays: 7 });
