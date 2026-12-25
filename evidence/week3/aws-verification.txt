@@ -1,0 +1,65 @@
+Week 3 Learner Lab verification
+
+=== Stack status ===
+Account 723600075415 | Region us-east-1 | 2026-12-25T06:30:02+00:00
+cdk-lab-813-foundation CREATE_COMPLETE arn:aws:iam::723600075415:role/LabRole {
+  "VpcId": "vpc-0f4b42cc4b198ccdd",
+  "RouteTableIds": "rtb-06d64b5e883a180ce,rtb-0fa39188ef7170543",
+  "ArtifactsBucket": "cdk-lab-813-foundation-artifacts82dd59a1-rftso5kazqtm",
+  "SubnetIds": "subnet-0b3b3fd3ebbbb6605,subnet-0afa6a78a56f091f7"
+}
+cdk-lab-813-application UPDATE_COMPLETE arn:aws:iam::723600075415:role/LabRole {
+  "TableName": "cdk-lab-813-application-Notes-ZH07GVIY3089",
+  "ApiUrl": "https://13fbxvw3if.execute-api.us-east-1.amazonaws.com"
+}
+
+=== Gateway endpoint ===
+723600075415
+2026-12-25T06:30:43Z
+{
+    "Type": "Gateway",
+    "State": "available",
+    "Service": "com.amazonaws.us-east-1.dynamodb",
+    "RouteTables": [
+        "rtb-06d64b5e883a180ce",
+        "rtb-0fa39188ef7170543"
+    ],
+    "Policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\"],\"Resource\":\"arn:aws:dynamodb:us-east-1:723600075415:table/cdk-lab-813-application-Notes-ZH07GVIY3089\"}]}"
+}
+
+=== Alarm, API and request logs ===
+Account 723600075415 | Region us-east-1 | 2026-12-25T06:30:02+00:00
+ALARM cdk-lab-813-application-LambdaErrorsCFDC5EFC-iBks56KIIpAG OK
+PASS signed GET health: HTTP 200 lambda_request_id=83e4025d-c318-4b4e-9110-15cb237a99dc
+PASS signed GET missing note: HTTP 404 lambda_request_id=a1f0d8a4-2a47-4298-8114-065f39f957f3
+PASS signed PUT create: HTTP 200 lambda_request_id=e779326d-9518-4243-87cd-d974eb21ae22
+PASS signed GET read: HTTP 200 lambda_request_id=b32fec48-3736-431a-933a-43b648ea6073
+PASS signed PUT overwrite: HTTP 200 lambda_request_id=e5f29217-dcb2-40ad-b789-c91ec6516e8a
+PASS signed GET read updated: HTTP 200 lambda_request_id=f07320e3-42a1-4f74-a907-7687ff1fb874
+PASS signed PUT missing title: HTTP 400 lambda_request_id=1cd1b423-cc56-420d-b488-5b23bbdcf2c7
+PASS signed PUT blank title: HTTP 400 lambda_request_id=e15d882b-7141-4b24-beb6-e5df24511d68
+PASS signed PUT malformed JSON: HTTP 400 lambda_request_id=7392625e-db3f-4a42-9bb3-c2a041cf0897
+PASS signed PUT wrong field type: HTTP 400 lambda_request_id=67e3af74-51b5-4c56-b21f-fa82647945f8
+PASS signed PUT title too long: HTTP 400 lambda_request_id=526e3c38-e869-4820-a57b-cce10fea95df
+PASS signed PUT text too long: HTTP 400 lambda_request_id=14de2969-c20d-4277-a851-0e4342a5ffdd
+PASS signed GET invalid note ID: HTTP 400 lambda_request_id=a57da945-0fbe-4d3b-9056-8684a63d08c1
+PASS signed GET read after rejected writes: HTTP 200 lambda_request_id=662b8f12-279a-4d3a-bb9b-76bce561d9e3
+PASS unsigned GET /health: HTTP 403
+PASS unsigned GET /notes/{id}: HTTP 403
+PASS unsigned PUT /notes/{id}: HTTP 403
+Waiting for CloudWatch Logs: /aws/lambda/cdk-lab-813-application-api
+MATCH 2026-12-25T06:30:03+00:00 83e4025d-c318-4b4e-9110-15cb237a99dc GET /health HTTP 200
+MATCH 2026-12-25T06:30:11+00:00 a1f0d8a4-2a47-4298-8114-065f39f957f3 GET /notes/{id} HTTP 404
+MATCH 2026-12-25T06:30:11+00:00 e779326d-9518-4243-87cd-d974eb21ae22 PUT /notes/{id} HTTP 200
+MATCH 2026-12-25T06:30:12+00:00 b32fec48-3736-431a-933a-43b648ea6073 GET /notes/{id} HTTP 200
+MATCH 2026-12-25T06:30:12+00:00 e5f29217-dcb2-40ad-b789-c91ec6516e8a PUT /notes/{id} HTTP 200
+MATCH 2026-12-25T06:30:13+00:00 f07320e3-42a1-4f74-a907-7687ff1fb874 GET /notes/{id} HTTP 200
+MATCH 2026-12-25T06:30:13+00:00 1cd1b423-cc56-420d-b488-5b23bbdcf2c7 PUT /notes/{id} HTTP 400
+MATCH 2026-12-25T06:30:14+00:00 e15d882b-7141-4b24-beb6-e5df24511d68 PUT /notes/{id} HTTP 400
+MATCH 2026-12-25T06:30:14+00:00 7392625e-db3f-4a42-9bb3-c2a041cf0897 PUT /notes/{id} HTTP 400
+MATCH 2026-12-25T06:30:14+00:00 67e3af74-51b5-4c56-b21f-fa82647945f8 PUT /notes/{id} HTTP 400
+MATCH 2026-12-25T06:30:15+00:00 526e3c38-e869-4820-a57b-cce10fea95df PUT /notes/{id} HTTP 400
+MATCH 2026-12-25T06:30:15+00:00 14de2969-c20d-4277-a851-0e4342a5ffdd PUT /notes/{id} HTTP 400
+MATCH 2026-12-25T06:30:15+00:00 a57da945-0fbe-4d3b-9056-8684a63d08c1 GET /notes/{id} HTTP 400
+MATCH 2026-12-25T06:30:16+00:00 662b8f12-279a-4d3a-bb9b-76bce561d9e3 GET /notes/{id} HTTP 200
+Week 2 passed: 17 HTTP checks, 14 matching Lambda logs
