@@ -48,3 +48,10 @@ Phiên AWS Learner Lab chưa sẵn sàng để xác nhận kết quả tuần 3.
 4. HTTP 400 hoặc 404 do Lambda trả theo logic ứng dụng không tự tăng metric Lambda Errors. Khi kiểm tra alarm, xem metric và trạng thái alarm riêng. Script kiểm tra cấu hình và in trạng thái hiện tại.
 
 Hoàn tất kiểm thử tổng thể và minh chứng trên AWS, rà chi phí và ghi lại tài nguyên cần giữ cho demo. Chốt báo cáo, quay demo và dọn tài nguyên theo thứ tự stack ứng dụng rồi stack nền.
+
+## 5. Khai báo sử dụng AI
+
+- **Công cụ và phiên bản** — OpenAI Codex (GPT-6).
+- **Yêu cầu đã đưa ra** — Đọc tóm tắt tiến độ đề tài 813 và nhận xét tuần 2, tiếp tục phần rà mạng, phân quyền và giám sát, rồi chỉnh báo cáo theo mẫu tuần 2.
+- **Phần AI hỗ trợ** — Rà cấu hình VPC, LabRole và gateway endpoint, bổ sung kiểm thử CDK cho hạ tầng và CloudWatch Alarm, viết lệnh verify-week3, chạy kiểm thử và CDK synth tại máy, soạn và chỉnh báo cáo.
+- **Phần sinh viên thực hiện** — Định hướng các đầu việc theo góp ý của giảng viên, yêu cầu chỉnh bố cục và cung cấp số giờ cá nhân để ghi vào báo cáo.
