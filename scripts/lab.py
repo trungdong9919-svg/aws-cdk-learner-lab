@@ -234,9 +234,43 @@ def verify_week2(session, client, owner):
     print(f"Week 2 passed: {len(expected) + 3} HTTP checks, {len(expected)} matching Lambda logs")
 
 
+def verify_week3(session, client, owner):
+    stack_name = STACKS["application"][0]
+    stack = owned_stack(client, stack_name, owner)
+    if not stack:
+        raise SystemExit("Deploy the application stack before checking monitoring.")
+    if not stack.get("RoleARN", "").endswith(":role/LabRole"):
+        raise SystemExit("The application stack does not use LabRole.")
+
+    function = session.client("lambda").get_function_configuration(
+        FunctionName=f"{stack_name}-api",
+    )
+    if not function["Role"].endswith(":role/LabRole"):
+        raise RuntimeError("The deployed Lambda does not use LabRole.")
+
+    alarms = session.client("cloudwatch").describe_alarms_for_metric(
+        Namespace="AWS/Lambda", MetricName="Errors",
+        Dimensions=[{"Name": "FunctionName", "Value": function["FunctionName"]}],
+    )["MetricAlarms"]
+    settings = {
+        "Statistic": "Sum", "Period": 300, "Threshold": 1,
+        "EvaluationPeriods": 1, "TreatMissingData": "notBreaching",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    }
+    matching = [
+        alarm for alarm in alarms
+        if all(alarm.get(key) == value for key, value in settings.items())
+    ]
+    if not matching:
+        raise RuntimeError("No Lambda Errors alarm matches the expected settings.")
+    for alarm in matching:
+        print("ALARM", alarm["AlarmName"], alarm["StateValue"])
+    verify_week2(session, client, owner)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["foundation", "application", "status", "smoke", "verify-week2", "cleanup"])
+    parser.add_argument("action", choices=["foundation", "application", "status", "smoke", "verify-week2", "verify-week3", "cleanup"])
     parser.add_argument("--account", required=True, help="12-digit AWS Learner Lab account ID")
     parser.add_argument("--owner", required=True, help="Value of the Owner tag")
     parser.add_argument("--region", default="us-east-1", choices=["us-east-1", "us-west-2"])
@@ -256,6 +290,8 @@ def main():
         smoke(session, client, args.owner)
     elif args.action == "verify-week2":
         verify_week2(session, client, args.owner)
+    elif args.action == "verify-week3":
+        verify_week3(session, client, args.owner)
     else:
         order = ("application", "foundation") if args.action == "cleanup" else tuple(STACKS)
         for stage in order:

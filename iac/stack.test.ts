@@ -42,3 +42,44 @@ test('application uses LabRole, authenticated routes and a DynamoDB endpoint', (
   template.resourceCountIs('AWS::CloudWatch::Alarm', 1);
   assert.equal(template.toJSON().Parameters.BootstrapVersion, undefined);
 });
+
+test('week 3 bounds the network path and defines the Lambda error alarm', () => {
+  const template = Template.fromStack(new ApplicationStack(new App(), 'WeekThreeTest'));
+  const table = Object.keys(template.findResources('AWS::DynamoDB::Table'))[0];
+
+  template.hasResourceProperties('AWS::EC2::VPCEndpoint', {
+    VpcEndpointType: 'Gateway',
+    RouteTableIds: { Ref: 'RouteTableIds' },
+    PolicyDocument: {
+      Version: '2012-10-17',
+      Statement: Match.exact([{
+        Effect: 'Allow',
+        Principal: '*',
+        Action: ['dynamodb:GetItem', 'dynamodb:PutItem'],
+        Resource: { 'Fn::GetAtt': [table, 'Arn'] },
+      }]),
+    },
+  });
+
+  const [group] = Object.values(template.findResources('AWS::EC2::SecurityGroup'));
+  assert.equal(group.Properties.SecurityGroupIngress, undefined);
+  template.resourceCountIs('AWS::EC2::SecurityGroupIngress', 0);
+  assert.deepEqual(group.Properties.SecurityGroupEgress, [{
+    CidrIp: '0.0.0.0/0', FromPort: 443, IpProtocol: 'tcp', ToPort: 443,
+  }]);
+
+  const [handler] = Object.values(template.findResources('AWS::Lambda::Function'));
+  const [alarm] = Object.values(template.findResources('AWS::CloudWatch::Alarm'));
+  assert.deepEqual(alarm.Properties.Dimensions, [{
+    Name: 'FunctionName', Value: handler.Properties.FunctionName,
+  }]);
+  template.hasResourceProperties('AWS::CloudWatch::Alarm', {
+    Namespace: 'AWS/Lambda',
+    MetricName: 'Errors',
+    Period: 300,
+    Statistic: 'Sum',
+    Threshold: 1,
+    EvaluationPeriods: 1,
+    TreatMissingData: 'notBreaching',
+  });
+});

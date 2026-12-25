@@ -92,3 +92,13 @@ python scripts/lab.py cleanup --account ACCOUNT_ID --owner OWNER_TAG
 Script xóa stack ứng dụng trước vì nó sử dụng mạng của stack nền. Sau khi hoàn tất, kiểm tra lại trạng thái trong CloudFormation. Lệnh chỉ nhắm tới hai stack của đề tài có thẻ đúng.
 
 [Quay lại README](../README.md)
+
+## Kiểm chứng tuần 3
+
+Trong phiên Learner Lab hợp lệ, chạy lệnh sau từ thư mục gốc của repo.
+
+```powershell
+python -u scripts/lab.py verify-week3 --account ACCOUNT_ID --owner OWNER_TAG --region us-east-1
+```
+
+Lệnh kiểm tra LabRole của stack và Lambda, cấu hình alarm lỗi Lambda rồi tái sử dụng bộ kiểm thử API và đối chiếu CloudWatch Logs của tuần 2. Cần quyền đọc Lambda và CloudWatch Alarm bên cạnh các quyền đã nêu cho tuần 2. Trạng thái alarm được in ra để lưu làm minh chứng. Lệnh không chủ động gây lỗi Lambda hoặc đổi trạng thái alarm.
