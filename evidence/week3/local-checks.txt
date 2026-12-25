@@ -1,0 +1,59 @@
+Week 3 local verification - project 813
+Started: 2026-12-25 13:21:21 +07:00
+Revision: 3c4926612d9f32d66118b7131fde6e4f88d019cd
+Scope: TypeScript, CDK, Python and local templates. No live AWS calls.
+
+> npm run typecheck
+
+> aws-cdk-learner-lab@1.0.0 typecheck
+> tsc --noEmit
+
+Exit code: 0
+
+> npm test
+
+> aws-cdk-learner-lab@1.0.0 test
+> node --import tsx --test iac/stack.test.ts
+
+✔ foundation creates an isolated network and private S3 bucket (1010.9172ms)
+✔ application uses LabRole, authenticated routes and a DynamoDB endpoint (207.1523ms)
+✔ week 3 bounds the network path and defines the Lambda error alarm (20.9396ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1421.162
+Exit code: 0
+
+> py -3.11 -m unittest discover -s app
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+OK
+Exit code: 0
+
+> py -3.11 -m py_compile scripts/lab.py
+Exit code: 0
+
+> npm run synth
+
+> aws-cdk-learner-lab@1.0.0 synth
+> cdk synth --quiet
+
+AI agent detected
+Successfully synthesized to C:\Môn học\aws-cdk-learner-lab\cdk.out
+Supply a stack id (CdkLabFoundation, CdkLabApplication) to display its template.
+86 feature flags are not configured. Run 'cdk flags --unstable=flags' to learn more.
+Exit code: 0
+
+> Compare checked-in and generated CdkLabFoundation JSON (ignore line endings)
+warning: in the working copy of 'cdk.out/CdkLabFoundation.template.json', LF will be replaced by CRLF the next time Git touches it
+Exit code: 0
+
+> Compare checked-in and generated CdkLabApplication JSON (ignore line endings)
+warning: in the working copy of 'cdk.out/CdkLabApplication.template.json', LF will be replaced by CRLF the next time Git touches it
+Exit code: 0
