@@ -48,7 +48,3 @@ Phiên AWS Learner Lab chưa sẵn sàng để xác nhận kết quả tuần 3.
 4. HTTP 400 hoặc 404 do Lambda trả theo logic ứng dụng không tự tăng metric Lambda Errors. Khi kiểm tra alarm, xem metric và trạng thái alarm riêng. Script kiểm tra cấu hình và in trạng thái hiện tại.
 
 Hoàn tất kiểm thử tổng thể và minh chứng trên AWS, rà chi phí và ghi lại tài nguyên cần giữ cho demo. Chốt báo cáo, quay demo và dọn tài nguyên theo thứ tự stack ứng dụng rồi stack nền.
-
-## 5. Khai báo sử dụng AI
-
-OpenAI Codex (GPT-6) hỗ trợ đọc nhận xét, bổ sung kiểm thử CDK, viết lệnh kiểm chứng cấu hình AWS, chạy kiểm thử cục bộ và soạn báo cáo tuần 3.
