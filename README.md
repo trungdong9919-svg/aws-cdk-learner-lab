@@ -4,7 +4,7 @@
 
 Dự án xây dựng API ghi chú bằng AWS CDK và triển khai qua CloudFormation trong môi trường Learner Lab. Mã TypeScript tổng hợp hai mẫu JSON. CloudFormation dùng `LabRole` có sẵn, còn Lambda chạy mã Python để ghi và đọc ghi chú.
 
-[Báo cáo tuần 1](docs/week1-report.md) · [Báo cáo tuần 2](docs/week2-report.md) · [Minh chứng tuần 2](evidence/week2/README.md) · [Kiến trúc](diagrams/architecture.md) · [Hướng dẫn triển khai](docs/deployment.md)
+[Báo cáo tuần 1](docs/week1-report.md) · [Báo cáo tuần 2](docs/week2-report.md) · [Báo cáo tuần 3](docs/week3-report.md) · [Minh chứng tuần 2](evidence/week2/README.md) · [Kiến trúc](diagrams/architecture.md) · [Hướng dẫn triển khai](docs/deployment.md)
 
 ## Kiến trúc
 
