@@ -86,10 +86,12 @@ Trên Windows, nếu Python từ MSYS2 báo lỗi xác minh chứng chỉ, dùng
 Ghi khu vực, thời điểm triển khai, trạng thái hai stack, kết quả kiểm thử và mức chi phí Learner Lab đang hiển thị. Khi cần dọn, tải về tệp cần giữ và dọn các đối tượng đã tải vào bucket S3 của đề tài. Sau đó chạy:
 
 ```sh
+python scripts/lab.py inventory --account ACCOUNT_ID --owner OWNER_TAG
 python scripts/lab.py cleanup --account ACCOUNT_ID --owner OWNER_TAG
+python scripts/lab.py status --account ACCOUNT_ID --owner OWNER_TAG
 ```
 
-Script xóa stack ứng dụng trước vì nó sử dụng mạng của stack nền. Sau khi hoàn tất, kiểm tra lại trạng thái trong CloudFormation. Lệnh chỉ nhắm tới hai stack của đề tài có thẻ đúng.
+`inventory` đọc tài nguyên qua CloudFormation và không sửa tài nguyên. Lưu kết quả trước khi quay hoặc xóa. `cleanup` kiểm tra thẻ của cả hai stack và cần quyền kiểm tra S3 qua `s3:ListBucketVersions`. Nếu bucket còn đối tượng, phiên bản hoặc dấu xóa, script dừng để bảo toàn dữ liệu. Sau bước này, script xóa stack ứng dụng trước vì nó sử dụng mạng của stack nền. Kiểm tra `DELETE_COMPLETE` hoặc `not found` cho cả hai stack và lưu ảnh chi phí khi Learner Lab đã cập nhật. Chạy cleanup sau khi thu đủ minh chứng demo.
 
 [Quay lại README](../README.md)
 

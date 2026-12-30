@@ -268,9 +268,50 @@ def verify_week3(session, client, owner):
     verify_week2(session, client, owner)
 
 
+def inventory(client, owner):
+    for name, _ in STACKS.values():
+        stack = owned_stack(client, name, owner)
+        if not stack:
+            print(name, "not found")
+            continue
+        print(name, stack["StackStatus"])
+        pages = client.get_paginator("list_stack_resources").paginate(StackName=stack["StackId"])
+        for page in pages:
+            for resource in page["StackResourceSummaries"]:
+                print(" ", resource["ResourceType"], resource["LogicalResourceId"],
+                      resource.get("PhysicalResourceId", "-"), resource["ResourceStatus"])
+
+
+def cleanup(session, client, owner, role):
+    # Verify ownership of both stacks before deleting either of them.
+    stacks = [owned_stack(client, STACKS[key][0], owner) for key in ("application", "foundation")]
+    foundation = stacks[1]
+    bucket = outputs(foundation).get("ArtifactsBucket") if foundation else None
+    if bucket:
+        try:
+            listing = session.client("s3").list_object_versions(Bucket=bucket, MaxKeys=1)
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "NoSuchBucket":
+                raise
+        else:
+            if listing.get("Versions") or listing.get("DeleteMarkers") or listing.get("IsTruncated"):
+                raise SystemExit(f"Back up and empty {bucket} before deleting the stacks.")
+    for stack, stage in zip(stacks, ("application", "foundation")):
+        name = STACKS[stage][0]
+        if not stack:
+            print(name, "not found")
+            continue
+        if stack["StackStatus"] != "DELETE_IN_PROGRESS":
+            client.delete_stack(StackName=stack["StackId"], RoleARN=role)
+        client.get_waiter("stack_delete_complete").wait(
+            StackName=stack["StackId"], WaiterConfig={"Delay": 10, "MaxAttempts": 90},
+        )
+        print(name, "DELETE_COMPLETE")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["foundation", "application", "status", "smoke", "verify-week2", "verify-week3", "cleanup"])
+    parser.add_argument("action", choices=["foundation", "application", "status", "inventory", "smoke", "verify-week2", "verify-week3", "cleanup"])
     parser.add_argument("--account", required=True, help="12-digit AWS Learner Lab account ID")
     parser.add_argument("--owner", required=True, help="Value of the Owner tag")
     parser.add_argument("--region", default="us-east-1", choices=["us-east-1", "us-west-2"])
@@ -292,22 +333,17 @@ def main():
         verify_week2(session, client, args.owner)
     elif args.action == "verify-week3":
         verify_week3(session, client, args.owner)
+    elif args.action == "inventory":
+        inventory(client, args.owner)
+    elif args.action == "cleanup":
+        cleanup(session, client, args.owner, role)
     else:
-        order = ("application", "foundation") if args.action == "cleanup" else tuple(STACKS)
-        for stage in order:
-            name, _ = STACKS[stage]
+        for name, _ in STACKS.values():
             stack = owned_stack(client, name, args.owner)
             if not stack:
                 print(name, "not found")
                 continue
-            if args.action == "cleanup":
-                client.delete_stack(StackName=name, RoleARN=role)
-                client.get_waiter("stack_delete_complete").wait(
-                    StackName=name, WaiterConfig={"Delay": 10, "MaxAttempts": 90},
-                )
-                print(name, "DELETE_COMPLETE")
-            else:
-                print(name, stack["StackStatus"], stack.get("RoleARN"), json.dumps(outputs(stack), indent=2))
+            print(name, stack["StackStatus"], stack.get("RoleARN"), json.dumps(outputs(stack), indent=2))
 
 
 if __name__ == "__main__":

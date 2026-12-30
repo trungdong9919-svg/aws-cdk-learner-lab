@@ -1,0 +1,6 @@
+Local mock only. No AWS resources were accessed or deleted.
+PASS cleanup validates both owners before deleting
+PASS cleanup blocks a bucket with delete markers
+cdk-lab-813-application DELETE_COMPLETE
+cdk-lab-813-foundation DELETE_COMPLETE
+PASS cleanup deletes application before foundation (mock AWS)
