@@ -6,7 +6,7 @@
 
 | Họ và tên | MSSV | Vai trò | Giờ làm cá nhân |
 | --- | --- | --- | ---: |
-| Lê Trung Đông | 24110201 | Trưởng nhóm, phụ trách đề tài và trình bày demo | [Điền số giờ thực tế] |
+| Lê Trung Đông | 24110201 | Trưởng nhóm, phụ trách đề tài và trình bày demo | 8 giờ |
 
 ## 1. Mã nguồn và kết quả
 
@@ -34,11 +34,14 @@ Trước khi dọn, lưu kết quả API, log, ảnh hai stack và danh sách t�
 
 ## 4. Nhật ký công việc tuần 4
 
-| Đầu việc | Giờ thực tế | Minh chứng |
+Tổng thời gian làm cá nhân trong tuần là **8 giờ**. Số giờ từng dòng là ước tính phân bổ theo đầu việc.
+
+| Đầu việc | Giờ ước tính | Minh chứng |
 | --- | ---: | --- |
-| Rà mã CDK, chạy kiểm thử tại máy và trên AWS, đối chiếu hai mẫu | [Điền] | [Nhật ký máy](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/local-checks.txt) · [Nhật ký AWS](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/aws-verification.txt) |
-| Rà cấu hình chi phí và quy trình dọn stack | [Điền] | [Lệnh inventory và cleanup](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/scripts/lab.py) |
-| Hoàn thiện báo cáo và chuẩn bị trình bày | [Điền] | [Tổng kết Phase 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/final-report.md) |
+| Rà mã CDK, chạy kiểm thử CDK và Python tại máy, sinh và đối chiếu hai mẫu CloudFormation | 2,0 | [Nhật ký máy](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/local-checks.txt) |
+| Kiểm thử lại trên Learner Lab, kiểm tra hai stack và đối chiếu phản hồi API với log Lambda | 2,5 | [Nhật ký AWS](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/aws-verification.txt) |
+| Đối chiếu mức sử dụng ngân sách, kiểm kê tài nguyên và kiểm tra quy trình dọn stack | 2,0 | [Lệnh inventory và cleanup](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/scripts/lab.py) · [Kiểm tra mô phỏng](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/cleanup-guards.txt) |
+| Hoàn thiện báo cáo, sắp xếp minh chứng và chuẩn bị nội dung trình bày | 1,5 | [Tổng kết Phase 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/final-report.md) |
 
 ## 5. Khai báo sử dụng AI
 
