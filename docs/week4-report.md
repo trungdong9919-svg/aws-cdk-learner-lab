@@ -45,4 +45,4 @@ Tổng thời gian làm cá nhân trong tuần là **8 giờ**. Số giờ từn
 
 ## 5. Khai báo sử dụng AI
 
-Em phụ trách chính đề tài và chịu trách nhiệm về kết quả. Em sử dụng **ChatGPT (OpenAI Codex, GPT-6)** để hỗ trợ kỹ thuật và biên tập tài liệu.
+Em sử dụng **ChatGPT (OpenAI Codex, GPT-6)** để hỗ trợ kỹ thuật và biên tập tài liệu.
