@@ -30,7 +30,7 @@ Thiết kế giữ VPC cô lập, không dùng NAT Gateway hoặc EC2 chạy th�
 
 **Chi phí ghi nhận trước khi dọn:** Learner Lab hiển thị **0,10 USD đã dùng trên ngân sách 50 USD** trong phiên kiểm tra ngày 31/12/2026. Đây là số tổng của tài khoản lab tại thời điểm xem. Chi phí cuối đợt sẽ cập nhật theo số hiển thị sau khi quay và dọn tài nguyên.
 
-Trước khi dọn, lưu kết quả API, log, ảnh hai stack và danh sách tài nguyên. Quay demo trước để còn môi trường chạy. Sau đó sao lưu hoặc làm trống bucket nếu có dữ liệu cần giữ, xóa stack ứng dụng trước rồi xóa stack nền. Sau khi xóa, kiểm tra lại hai tên stack. [Kịch bản demo](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/week4-demo.md) · [Hướng dẫn triển khai](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/deployment.md)
+Trước khi dọn, lưu kết quả API, log, ảnh hai stack và danh sách tài nguyên. Quay demo trước để còn môi trường chạy. Sau đó sao lưu hoặc làm trống bucket nếu có dữ liệu cần giữ, xóa stack ứng dụng trước rồi xóa stack nền. Sau khi xóa, kiểm tra lại hai tên stack. [Hướng dẫn triển khai](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/deployment.md)
 
 ## 4. Nhật ký công việc tuần 4
 
@@ -38,7 +38,7 @@ Trước khi dọn, lưu kết quả API, log, ảnh hai stack và danh sách t�
 | --- | ---: | --- |
 | Rà mã CDK, chạy kiểm thử tại máy và trên AWS, đối chiếu hai mẫu | [Điền] | [Nhật ký máy](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/local-checks.txt) · [Nhật ký AWS](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/aws-verification.txt) |
 | Rà cấu hình chi phí và quy trình dọn stack | [Điền] | [Lệnh inventory và cleanup](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/scripts/lab.py) |
-| Hoàn thiện báo cáo và chuẩn bị trình bày | [Điền] | [Tổng kết Phase 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/final-report.md) · [Kịch bản demo](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/week4-demo.md) |
+| Hoàn thiện báo cáo và chuẩn bị trình bày | [Điền] | [Tổng kết Phase 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/final-report.md) |
 
 ## 5. Khai báo sử dụng AI
 

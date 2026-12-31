@@ -31,7 +31,7 @@ Phiên AWS tạm hết hạn có thể làm yêu cầu ký SigV4 bị từ chố
 
 Thiết kế tránh NAT Gateway, dùng DynamoDB theo yêu cầu và giới hạn log ở 7 ngày. Workbench hiển thị đã dùng 0,10 USD trên ngân sách 50 USD ở lần kiểm tra ngày 31/12. Số này tính cho cả tài khoản lab. Chi phí cuối đợt sẽ ghi sau khi dọn. Hướng phát triển sau Phase 1 là đóng gói construct có mặc định an toàn và thêm kiểm tra chính sách cho construct.
 
-[Báo cáo tuần 4](week4-report.md) · [Hướng dẫn thao tác](deployment.md) · [Kịch bản demo](week4-demo.md)
+[Báo cáo tuần 4](week4-report.md) · [Hướng dẫn thao tác](deployment.md)
 
 ## 5. Công cụ hỗ trợ
 

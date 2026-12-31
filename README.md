@@ -6,7 +6,7 @@ Dự án xây dựng API ghi chú bằng AWS CDK và triển khai qua CloudForma
 
 [Báo cáo tuần 1](docs/week1-report.md) · [Báo cáo tuần 2](docs/week2-report.md) · [Báo cáo tuần 3](docs/week3-report.md) · [Minh chứng tuần 2](evidence/week2/README.md) · [Kiến trúc](diagrams/architecture.md) · [Hướng dẫn triển khai](docs/deployment.md)
 
-[Báo cáo tuần 4](docs/week4-report.md) · [Tổng kết Phase 1](docs/final-report.md) · [Kịch bản demo](docs/week4-demo.md)
+[Báo cáo tuần 4](docs/week4-report.md) · [Tổng kết Phase 1](docs/final-report.md)
 
 ## Kiến trúc
 
