@@ -45,4 +45,4 @@ Tổng thời gian làm cá nhân trong tuần là **8 giờ**. Số giờ từn
 
 ## 5. Khai báo sử dụng AI
 
-Sử dụng **ChatGPT (OpenAI Codex, GPT-6)** để hỗ trợ rà mã, cập nhật script kiểm kê và dọn stack, chạy kiểm tra tại máy và trên Learner Lab, soạn báo cáo và kịch bản. Khi nộp, chọn **Có** ở ô sử dụng AI và nhập tên công cụ cùng phạm vi hỗ trợ như trên.
+Em phụ trách chính đề tài và chịu trách nhiệm về kết quả. Em sử dụng **ChatGPT (OpenAI Codex, GPT-6)** để hỗ trợ kỹ thuật và biên tập tài liệu.
