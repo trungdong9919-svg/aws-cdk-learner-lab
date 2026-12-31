@@ -75,7 +75,7 @@ Lệnh `smoke` gửi yêu cầu có chữ ký AWS IAM, ghi một ghi chú rồi 
 | Tuần 1 · Đã ghi nhận | Hai stack đạt `CREATE_COMPLETE` tại `us-east-1` ngày 11/12/2026. Đạt 2/2 kiểm thử CDK và 4/4 kiểm thử Python. Lượt thử API ghi nhận các mã `200`, `400`, `404` và `403` theo từng trường hợp. |
 | Tuần 2 | Kiểm thử ghi, đọc, ghi đè, đầu vào sai và xác thực IAM. Đối chiếu phản hồi với log Lambda bằng mã yêu cầu. [Kết quả tuần 2](evidence/week2/README.md) |
 | Tuần 3 | Đã kiểm chứng mạng, LabRole và CloudWatch trên Learner Lab. 17/17 ca API và 14/14 log khớp. [Kết quả AWS](evidence/week3/aws-verification.txt) |
-| Tuần 4 | Kiểm thử tại máy và đối chiếu mẫu đã đạt. Đã soạn báo cáo, kịch bản và quy trình kiểm kê, dọn tài nguyên. [Nhật ký kiểm tra](evidence/week4/local-checks.txt) |
+| Tuần 4 | Đạt 3/3 ca CDK, 7/7 ca Python, 17/17 ca API và 14/14 log Lambda. Đã soạn báo cáo, kịch bản và quy trình dọn tài nguyên sau demo. [Nhật ký tại máy](evidence/week4/local-checks.txt) · [Nhật ký AWS](evidence/week4/aws-verification.txt) |
 
 Mã nguồn và hai mẫu CloudFormation của lượt triển khai tuần 1 nằm ở commit `dc77dc1`. [Xem commit tuần 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commit/dc77dc1b59dec3f598047dc8a900987fb7d419f0)
 

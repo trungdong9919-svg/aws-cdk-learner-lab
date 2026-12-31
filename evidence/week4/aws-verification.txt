@@ -1,0 +1,74 @@
+6f75c0f44bf6603175c322f2fe1e730c6e8397d7
+Account 723600075415 | Region us-east-1 | 2026-12-31T06:01:33+00:00
+cdk-lab-813-foundation CREATE_COMPLETE arn:aws:iam::723600075415:role/LabRole {
+  "VpcId": "vpc-0f4b42cc4b198ccdd",
+  "RouteTableIds": "rtb-06d64b5e883a180ce,rtb-0fa39188ef7170543",
+  "ArtifactsBucket": "cdk-lab-813-foundation-artifacts82dd59a1-rftso5kazqtm",
+  "SubnetIds": "subnet-0b3b3fd3ebbbb6605,subnet-0afa6a78a56f091f7"
+}
+cdk-lab-813-application UPDATE_COMPLETE arn:aws:iam::723600075415:role/LabRole {
+  "TableName": "cdk-lab-813-application-Notes-ZH07GVIY3089",
+  "ApiUrl": "https://13fbxvw3if.execute-api.us-east-1.amazonaws.com"
+}
+Account 723600075415 | Region us-east-1 | 2026-12-31T06:01:34+00:00
+cdk-lab-813-foundation CREATE_COMPLETE
+  AWS::S3::Bucket Artifacts82DD59A1 cdk-lab-813-foundation-artifacts82dd59a1-rftso5kazqtm CREATE_COMPLETE
+  AWS::S3::BucketPolicy ArtifactsPolicy6E9058CC cdk-lab-813-foundation-artifacts82dd59a1-rftso5kazqtm CREATE_COMPLETE
+  AWS::EC2::VPC LabVpc17F821B7 vpc-0f4b42cc4b198ccdd CREATE_COMPLETE
+  AWS::EC2::SubnetRouteTableAssociation LabVpcIsolatedSubnet1RouteTableAssociationD6F59C2B rtbassoc-0f799e0c50ede8524 CREATE_COMPLETE
+  AWS::EC2::RouteTable LabVpcIsolatedSubnet1RouteTableDB994D83 rtb-06d64b5e883a180ce CREATE_COMPLETE
+  AWS::EC2::Subnet LabVpcIsolatedSubnet1Subnet3215AE8D subnet-0b3b3fd3ebbbb6605 CREATE_COMPLETE
+  AWS::EC2::RouteTable LabVpcIsolatedSubnet2RouteTable43352418 rtb-0fa39188ef7170543 CREATE_COMPLETE
+  AWS::EC2::SubnetRouteTableAssociation LabVpcIsolatedSubnet2RouteTableAssociation83FF6F31 rtbassoc-0f53f6aa90db5f6ff CREATE_COMPLETE
+  AWS::EC2::Subnet LabVpcIsolatedSubnet2SubnetF05A8759 subnet-0afa6a78a56f091f7 CREATE_COMPLETE
+cdk-lab-813-application UPDATE_COMPLETE
+  AWS::ApiGatewayV2::Api Api 13fbxvw3if CREATE_COMPLETE
+  AWS::ApiGatewayV2::Stage DefaultStage $default CREATE_COMPLETE
+  AWS::EC2::VPCEndpoint DynamoEndpoint vpce-0ee25f26a26f52726 CREATE_COMPLETE
+  AWS::Logs::LogGroup FunctionLogsAE28C13D /aws/lambda/cdk-lab-813-application-api CREATE_COMPLETE
+  AWS::Lambda::Function Handler cdk-lab-813-application-api UPDATE_COMPLETE
+  AWS::ApiGatewayV2::Route Health qdkvsyn CREATE_COMPLETE
+  AWS::Lambda::Permission HealthInvoke cdk-lab-813-application-HealthInvoke-At11Cfn6zy5A CREATE_COMPLETE
+  AWS::ApiGatewayV2::Integration Integration 0tdxp3g CREATE_COMPLETE
+  AWS::CloudWatch::Alarm LambdaErrorsCFDC5EFC cdk-lab-813-application-LambdaErrorsCFDC5EFC-iBks56KIIpAG CREATE_COMPLETE
+  AWS::EC2::SecurityGroup LambdaSecurityGroup sg-06777fce55497e7dc CREATE_COMPLETE
+  AWS::DynamoDB::Table Notes cdk-lab-813-application-Notes-ZH07GVIY3089 CREATE_COMPLETE
+  AWS::ApiGatewayV2::Route Read viutjrd CREATE_COMPLETE
+  AWS::Lambda::Permission ReadInvoke cdk-lab-813-application-ReadInvoke-l2dNF7rh1trV CREATE_COMPLETE
+  AWS::ApiGatewayV2::Route Write g47qg37 CREATE_COMPLETE
+  AWS::Lambda::Permission WriteInvoke cdk-lab-813-application-WriteInvoke-KzINcefpc8v9 CREATE_COMPLETE
+Account 723600075415 | Region us-east-1 | 2026-12-31T06:01:34+00:00
+ALARM cdk-lab-813-application-LambdaErrorsCFDC5EFC-iBks56KIIpAG OK
+PASS signed GET health: HTTP 200 lambda_request_id=e45b255c-8add-43d7-86cb-38c85f80ef5c
+PASS signed GET missing note: HTTP 404 lambda_request_id=e2d1fd56-7cdc-4b24-bc1b-7a4d3bb3cfd4
+PASS signed PUT create: HTTP 200 lambda_request_id=5026327b-34f3-4110-b06c-d8eebd399f0d
+PASS signed GET read: HTTP 200 lambda_request_id=a18a87c9-5fde-4df5-bd77-72dbcba7ac0b
+PASS signed PUT overwrite: HTTP 200 lambda_request_id=5e67cfe6-fb3f-4695-879c-63c2eb6bd00e
+PASS signed GET read updated: HTTP 200 lambda_request_id=a32ca774-f1d1-41b4-bb50-aa1d38177eac
+PASS signed PUT missing title: HTTP 400 lambda_request_id=b129b4c9-ff87-4e67-8d9f-42e32935cb51
+PASS signed PUT blank title: HTTP 400 lambda_request_id=e7195026-1736-41a0-a5f6-3e279006fe08
+PASS signed PUT malformed JSON: HTTP 400 lambda_request_id=3297a98a-980b-434a-8ea1-b3ad1fccb22a
+PASS signed PUT wrong field type: HTTP 400 lambda_request_id=26cda415-b351-4140-81d6-2efd931541ed
+PASS signed PUT title too long: HTTP 400 lambda_request_id=4da6d7fd-0f59-4fac-8d9e-ef19e1faa092
+PASS signed PUT text too long: HTTP 400 lambda_request_id=adb2cd61-1ec4-4aa6-b953-6d70d49d6814
+PASS signed GET invalid note ID: HTTP 400 lambda_request_id=b0565e51-9e92-4692-b656-5e0e08737e6e
+PASS signed GET read after rejected writes: HTTP 200 lambda_request_id=1c0c2415-ae52-4a74-bafe-92d7bfbb5ccd
+PASS unsigned GET /health: HTTP 403
+PASS unsigned GET /notes/{id}: HTTP 403
+PASS unsigned PUT /notes/{id}: HTTP 403
+Waiting for CloudWatch Logs: /aws/lambda/cdk-lab-813-application-api
+MATCH 2026-12-31T06:01:35+00:00 e45b255c-8add-43d7-86cb-38c85f80ef5c GET /health HTTP 200
+MATCH 2026-12-31T06:01:42+00:00 e2d1fd56-7cdc-4b24-bc1b-7a4d3bb3cfd4 GET /notes/{id} HTTP 404
+MATCH 2026-12-31T06:01:43+00:00 5026327b-34f3-4110-b06c-d8eebd399f0d PUT /notes/{id} HTTP 200
+MATCH 2026-12-31T06:01:44+00:00 a18a87c9-5fde-4df5-bd77-72dbcba7ac0b GET /notes/{id} HTTP 200
+MATCH 2026-12-31T06:01:44+00:00 5e67cfe6-fb3f-4695-879c-63c2eb6bd00e PUT /notes/{id} HTTP 200
+MATCH 2026-12-31T06:01:45+00:00 a32ca774-f1d1-41b4-bb50-aa1d38177eac GET /notes/{id} HTTP 200
+MATCH 2026-12-31T06:01:45+00:00 b129b4c9-ff87-4e67-8d9f-42e32935cb51 PUT /notes/{id} HTTP 400
+MATCH 2026-12-31T06:01:45+00:00 e7195026-1736-41a0-a5f6-3e279006fe08 PUT /notes/{id} HTTP 400
+MATCH 2026-12-31T06:01:46+00:00 3297a98a-980b-434a-8ea1-b3ad1fccb22a PUT /notes/{id} HTTP 400
+MATCH 2026-12-31T06:01:46+00:00 26cda415-b351-4140-81d6-2efd931541ed PUT /notes/{id} HTTP 400
+MATCH 2026-12-31T06:01:46+00:00 4da6d7fd-0f59-4fac-8d9e-ef19e1faa092 PUT /notes/{id} HTTP 400
+MATCH 2026-12-31T06:01:47+00:00 adb2cd61-1ec4-4aa6-b953-6d70d49d6814 PUT /notes/{id} HTTP 400
+MATCH 2026-12-31T06:01:47+00:00 b0565e51-9e92-4692-b656-5e0e08737e6e GET /notes/{id} HTTP 400
+MATCH 2026-12-31T06:01:48+00:00 1c0c2415-ae52-4a74-bafe-92d7bfbb5ccd GET /notes/{id} HTTP 200
+Week 2 passed: 17 HTTP checks, 14 matching Lambda logs

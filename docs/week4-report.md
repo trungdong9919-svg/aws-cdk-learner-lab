@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | Kiểm tra kiểu và kiểm thử tại máy | TypeScript đạt, CDK **3/3**, Python **7/7**. | [Nhật ký tuần 4](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/local-checks.txt) |
 | Tổng hợp mẫu | Sinh đủ hai mẫu. Nội dung JSON khớp với hai mẫu trong repo. | [Nhật ký tuần 4](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/local-checks.txt) |
-| Triển khai và kiểm thử trên Learner Lab | Minh chứng tuần 3 xác nhận hai stack dùng LabRole, **17/17** ca API và **14/14** log Lambda khớp. Lượt kiểm tra trực tiếp tuần 4 chưa được ghi nhận. | [Lần chạy đã xác nhận](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week3/aws-verification.txt) |
+| Kiểm thử lại trên Learner Lab | Ngày 31/12, lần chạy tại `us-east-1` xác nhận stack nền `CREATE_COMPLETE` và stack ứng dụng `UPDATE_COMPLETE`, cả hai dùng LabRole. Đạt **17/17** ca API và **14/14** log Lambda khớp. Alarm ở trạng thái OK. | [Nhật ký AWS tuần 4](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/aws-verification.txt) |
 | Rà tài nguyên trước khi dọn | Bổ sung lệnh `inventory` để lấy danh sách tài nguyên thuộc đúng hai stack. Lệnh `cleanup` kiểm tra thẻ của cả hai stack và trạng thái bucket trước khi xóa. Kiểm tra mô phỏng xác nhận script dừng khi sai Owner hoặc bucket chưa trống, và xóa theo đúng thứ tự khi hợp lệ. | [Script](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/scripts/lab.py) · [Kiểm tra mô phỏng](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/cleanup-guards.txt) |
 
 API dùng IAM cho ba đường dẫn. Các ca 403 không ký bị chặn ở API Gateway trước khi tới Lambda. Lỗi 400 hoặc 404 do mã ứng dụng trả về không làm tăng metric Lambda Errors. Alarm được đối chiếu cấu hình và trạng thái trong lần chạy tuần 3.
@@ -28,7 +28,7 @@ API dùng IAM cho ba đường dẫn. Các ca 403 không ký bị chặn ở API
 
 Thiết kế giữ VPC cô lập, không dùng NAT Gateway hoặc EC2 chạy thường trực. Lambda dùng 128 MB, DynamoDB dùng chế độ theo yêu cầu, log Lambda giữ 7 ngày và API có giới hạn lưu lượng mặc định 5 yêu cầu/giây với burst 10. Bucket S3 chặn truy cập công khai và hủy multipart upload dang dở sau một ngày.
 
-**Chi phí thực tế cuối đợt** ghi theo số hiển thị trên Learner Lab sau khi dọn, kèm thời điểm và ảnh minh chứng. Số liệu trên thanh ngân sách có thể bao gồm các hoạt động khác dùng chung tài khoản, nên cần chú thích phạm vi. [Điền chi phí và link ảnh sau khi đối chiếu.]
+**Chi phí ghi nhận trước khi dọn:** Learner Lab hiển thị **0,10 USD đã dùng trên ngân sách 50 USD** trong phiên kiểm tra ngày 31/12/2026. Đây là số tổng của tài khoản lab tại thời điểm xem. Chi phí cuối đợt sẽ cập nhật theo số hiển thị sau khi quay và dọn tài nguyên.
 
 Trước khi dọn, lưu kết quả API, log, ảnh hai stack và danh sách tài nguyên. Quay demo trước để còn môi trường chạy. Sau đó sao lưu hoặc làm trống bucket nếu có dữ liệu cần giữ, xóa stack ứng dụng trước rồi xóa stack nền. Sau khi xóa, kiểm tra lại hai tên stack. [Kịch bản demo](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/week4-demo.md) · [Hướng dẫn triển khai](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/deployment.md)
 
@@ -36,10 +36,10 @@ Trước khi dọn, lưu kết quả API, log, ảnh hai stack và danh sách t�
 
 | Đầu việc | Giờ thực tế | Minh chứng |
 | --- | ---: | --- |
-| Rà mã CDK, chạy kiểm thử và đối chiếu hai mẫu | [Điền] | [Nhật ký máy](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/local-checks.txt) |
+| Rà mã CDK, chạy kiểm thử tại máy và trên AWS, đối chiếu hai mẫu | [Điền] | [Nhật ký máy](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/local-checks.txt) · [Nhật ký AWS](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/aws-verification.txt) |
 | Rà cấu hình chi phí và quy trình dọn stack | [Điền] | [Lệnh inventory và cleanup](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/scripts/lab.py) |
 | Hoàn thiện báo cáo và chuẩn bị trình bày | [Điền] | [Tổng kết Phase 1](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/final-report.md) · [Kịch bản demo](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/docs/week4-demo.md) |
 
 ## 5. Khai báo sử dụng AI
 
-Sử dụng **ChatGPT (OpenAI Codex, GPT-6)** để hỗ trợ rà mã, cập nhật script kiểm kê và dọn stack, chạy kiểm tra tại máy, soạn báo cáo và kịch bản. Khi nộp, chọn **Có** ở ô sử dụng AI và nhập tên công cụ cùng phạm vi hỗ trợ như trên.
+Sử dụng **ChatGPT (OpenAI Codex, GPT-6)** để hỗ trợ rà mã, cập nhật script kiểm kê và dọn stack, chạy kiểm tra tại máy và trên Learner Lab, soạn báo cáo và kịch bản. Khi nộp, chọn **Có** ở ô sử dụng AI và nhập tên công cụ cùng phạm vi hỗ trợ như trên.
