@@ -12,6 +12,7 @@
 
 - [Mã nguồn nhánh tuần 4](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/tree/week-4) · [Lịch sử commit tuần 4](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/commits/week-4/) · [Sơ đồ kiến trúc](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/diagrams/architecture.md).
 - [Hai mẫu CloudFormation](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/tree/week-4/iac/templates) · [Nhật ký kiểm tra tuần 4](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week4/local-checks.txt) · [Kết quả AWS đã được đối chiếu ở tuần 3](https://github.com/trungdong9919-svg/aws-cdk-learner-lab/blob/week-4/evidence/week3/aws-verification.txt).
+- [Video demo tuần 4 trên Google Drive](https://drive.google.com/drive/folders/10O50G2xMPMTjhbB5PuzmTZP7EIpdg2am?usp=sharing)
 
 ## 2. Kiểm thử tổng thể
 
